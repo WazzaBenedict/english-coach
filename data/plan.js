@@ -1,31 +1,59 @@
-// 分段目標與提示。依據研究報告：三個月慢速對話可行，IELTS 8.5 是多年目標。
-const PHASES = [
+// 分段目標、每日提示、救急句、給對方看的大字卡
+export const PHASES = [
   {
-    name: '生存', weeks: [1, 7], cefr: 'pre-A1 → A1',
+    name: '生存',
+    weeks: [1, 7],
+    cefr: 'pre-A1 → A1',
     goal: '能打招呼、說明自己的聽力狀況、點餐、問路、購物、約時間，聽不清楚時知道怎麼請對方配合。',
-    focus: ['單元 1 到 12（第一冊）', '請對方再說一次、寫下來的句子練到不用想', '約 200 個生存單字', '字尾 -s、-ed 用眼睛學'],
+    focus: [
+      '單元 1 到 12（第一冊）',
+      '請對方再說一次、寫下來的句子練到不用想',
+      '約 200 個生存單字',
+      '字尾 -s、-ed 用眼睛學',
+    ],
   },
   {
-    name: '開口', weeks: [8, 14], cefr: 'A1 → A2 入門',
+    name: '開口',
+    weeks: [8, 14],
+    cefr: 'A1 → A2 入門',
     goal: '能聊家人和作息、聽懂數字與時間、說過去發生的事和未來的計畫、邀請與建議、用視訊和訊息溝通。',
-    focus: ['單元 13 到 24（第二冊）', '第 14 週里程碑：24 個單元都能角色扮演', '每週一次真人或 AI 語音對話（視訊優先）', '每週看有英文字幕的短片、邊聽邊讀'],
+    focus: [
+      '單元 13 到 24（第二冊）',
+      '第 14 週里程碑：24 個單元都能角色扮演',
+      '每週一次真人或 AI 語音對話（視訊優先）',
+      '每週看有英文字幕的短片、邊聽邊讀',
+    ],
   },
   {
-    name: '鞏固', weeks: [15, 26], cefr: 'A2',
+    name: '鞏固',
+    weeks: [15, 26],
+    cefr: 'A2',
     goal: '能描述人事物、談計畫、做比較，和外國人慢慢聊十分鐘。',
-    focus: ['複習課：整段角色扮演加聽寫', '第一個 1,000 字', '分級讀本，邊聽邊讀', '生字加進自訂單字'],
+    focus: [
+      '複習課：整段角色扮演加聽寫',
+      '第一個 1,000 字',
+      '分級讀本，邊聽邊讀',
+      '生字加進自訂單字',
+    ],
   },
   {
-    name: '延展', weeks: [27, 52], cefr: 'A2+ → B1',
+    name: '延展',
+    weeks: [27, 52],
+    cefr: 'A2+ → B1',
     goal: '能說明意見、敘述經驗、處理突發狀況，開始認識 IELTS 題型。',
-    focus: ['2,000 到 3,000 字', '大量閱讀與字幕影片', 'IELTS 口說 Part 1 與寫作結構', '聯絡考場了解聽障考生安排'],
+    focus: [
+      '2,000 到 3,000 字',
+      '大量閱讀與字幕影片',
+      'IELTS 口說 Part 1 與寫作結構',
+      '聯絡考場了解聽障考生安排',
+    ],
   },
 ];
 
-const TIPS = [
+export const TIPS = [
   '聽不清楚不是你的錯。先看字、再聽聲音，讓大腦把文字和聲音連起來。',
   '字尾的 s 和 ed 聽不到時，用文法去補：主詞是 he 或 she，動詞就有 s；句子裡有 yesterday，動詞就是過去式。',
-  '和外國人說話前先講一句：I\'m hard of hearing. Could you speak slowly? 對方幾乎都會配合。',
+  "和外國人說話前先講一句：I'm hard of hearing. Could you speak slowly? 對方幾乎都會配合。",
   '戴耳機或助聽器練習，並把語速調慢。聽懂之後再慢慢加快。',
   '看對方的嘴型很有幫助。視訊通話比純語音電話容易得多。',
   '每天 15 分鐘勝過週末 2 小時。休息一天沒關係，隔天回來就好。',
@@ -39,12 +67,11 @@ const TIPS = [
   '錄下自己的聲音再聽一次，或看辨識出來的文字，比一直默念有效。',
 ];
 
-// 聽不懂時的救急句。A1 的一兩個字版本取自歐洲理事會 Breakthrough 規範的溝通修補功能，完整句是常見的禮貌說法。
-const REPAIR = [
+export const REPAIR = [
   ['Sorry?', '什麼？（請再說一次，語調上揚）', '最短、最常用'],
   ['Again, please.', '請再說一次。', ''],
   ['Slowly, please.', '請說慢一點。', ''],
-  ['Sorry, I don\'t understand.', '抱歉，我聽不懂。', ''],
+  ["Sorry, I don't understand.", '抱歉，我聽不懂。', ''],
   ['Could you say that again, please?', '可以請你再說一次嗎？', '完整的禮貌說法'],
   ['Could you speak more slowly, please?', '可以請你說慢一點嗎？', ''],
   ['Could you write it down, please?', '可以請你寫下來嗎？', '數字、名字、地址最好用'],
@@ -54,9 +81,9 @@ const REPAIR = [
   ['What does that mean?', '那是什麼意思？', ''],
   ['How do you say this in English?', '這個用英文怎麼說？', '可以指著東西問'],
 ];
-// 給對方看的卡片
-const SHOW_CARDS = [
-  ['I\'m hard of hearing.\nPlease face me and speak slowly.', '我有聽力障礙。請面對我，說慢一點。'],
+
+export const SHOW_CARDS = [
+  ["I'm hard of hearing.\nPlease face me and speak slowly.", '我有聽力障礙。請面對我，說慢一點。'],
   ['Could you type it here, please?', '可以請你在這裡打字嗎？'],
-  ['I\'m learning English.\nPlease use simple words.', '我正在學英文。請用簡單的字。'],
+  ["I'm learning English.\nPlease use simple words.", '我正在學英文。請用簡單的字。'],
 ];

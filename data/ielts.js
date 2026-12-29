@@ -1,5 +1,5 @@
-// IELTS 資料：考試介紹、弱聽安排、口說題庫、寫作題目
-const IELTS = {
+// IELTS：考試介紹、分數對照、聽障考生安排、口說與寫作題庫
+export const IELTS = {
   intro: [
     ['聽力 Listening', '約 30 分鐘，4 段錄音共 40 題。錄音只播一次。'],
     ['閱讀 Reading', '60 分鐘，3 篇文章共 40 題。'],
@@ -18,7 +18,7 @@ const IELTS = {
     '常見的安排包括：聽力測驗使用耳機或擴音設備、讀唇版聽力測驗（由考官當面朗讀並在段落間停頓）、口說測驗延長時間。',
     '一般安排請至少提前 6 週申請。需要特製版本的試卷時要提前 3 個月。',
     '各考場的做法略有不同，報名前請直接寫信給考場確認可提供的項目和需要的文件。',
-    '口說測驗時可以在一開始告訴考官：I\'m hard of hearing. Could you speak clearly and a little louder, please? 請考官重複題目不會扣分。',
+    "口說測驗時可以在一開始告訴考官：I'm hard of hearing. Could you speak clearly and a little louder, please? 請考官重複題目不會扣分。",
     '閱讀和寫作不受聽力影響，是你最能拉高總分的兩科，值得投入最多時間。',
   ],
   speak: {
@@ -74,7 +74,11 @@ const IELTS = {
   writeTemplate: [
     ['第一段 引言（約 40 字）', '改寫題目，再用一句話說明你的立場。', 'It is often argued that … In my opinion, …'],
     ['第二段 論點一（約 90 字）', '主題句、解釋、例子。', 'The main reason is that … This means … For example, …'],
-    ['第三段 論點二（約 90 字）', '第二個理由，或討論反方觀點再反駁。', 'Furthermore, … / On the other hand, some people argue that … However, …'],
+    [
+      '第三段 論點二（約 90 字）',
+      '第二個理由，或討論反方觀點再反駁。',
+      'Furthermore, … / On the other hand, some people argue that … However, …',
+    ],
     ['第四段 結論（約 40 字）', '重述立場並總結兩個理由，不加新論點。', 'In conclusion, I believe that … because …'],
   ],
 };
