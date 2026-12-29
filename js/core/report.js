@@ -5,8 +5,8 @@ import { dateStr } from './util.js';
 import { wordStats } from './srs.js';
 import { allWords } from './words.js';
 import { resolveAnswer } from './answers.js';
-import { UNITS, PER_UNIT } from '../../data/course.js';
-import { GRAMMAR } from '../../data/grammar.js';
+import { UNITS, PER_UNIT } from '../../content/course.js';
+import { GRAMMAR } from '../../content/grammar.js';
 
 export const REPORT_SCHEMA = 1;
 const rate = (bad, n) => (n ? Math.round((bad / n) * 100) : 0);

@@ -2,8 +2,8 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { start, open, onboarded, sampleState, playLesson } from './helpers.mjs';
-import { UNITS } from '../../data/course.js';
+import { start, open, onboarded, sampleState, playLesson, goto, nav, fakeGitHub } from './helpers.mjs';
+import { UNITS } from '../../content/course.js';
 import { TOTAL_LESSONS } from '../../js/core/course.js';
 import { allWords } from '../../js/core/words.js';
 
@@ -25,7 +25,6 @@ async function waitState(page, fn) {
   for (let k = 0; k < 200; k++) { if (fn(await getState(page))) return; await page.waitForTimeout(25); }
   assert.fail('等不到進度變成預期的樣子：' + fn.toString());
 }
-const goto = async (page, route) => { await page.evaluate((r) => { location.hash = '#/' + r; }, route); await page.waitForTimeout(40); };
 
 test('第一次使用：三步設定後直接進第一課', async () => {
   const { page, context, errors } = await open(env.browser, env.url, { state: null });
@@ -44,14 +43,15 @@ test('第一次使用：三步設定後直接進第一課', async () => {
   await page.getByRole('radio', { name: /Test UK Male/ }).click();
   assert.equal(await page.getByRole('radio', { name: /Test UK Male/ }).getAttribute('aria-checked'), 'true');
   assert.ok((await page.evaluate(() => window.__spoken)).length >= 1, '選聲音時會試聽');
-  await page.getByRole('button', { name: '開始第一課' }).click();
+  await nav(page, () => page.getByRole('button', { name: '開始第一課' }).click());
   await page.waitForSelector('.stage-head .kicker');
   assert.equal(await hash(page), '#/lesson');
   assert.match(await page.locator('.stage-head .kicker').textContent(), /今日會話/);
   const s = await getState(page);
   assert.equal(s.settings.onboarded, true);
   assert.equal(s.settings.daily, 30);
-  assert.equal(s.settings.voice, 'Test UK Male');
+  assert.equal(s.settings.voice, undefined, '選的聲音跟著裝置，不放在會同步的設定裡');
+  assert.equal((await getDevice(page)).voice, 'Test UK Male');
   assert.equal((await getDevice(page)).seen, 4, '新使用者不需要看「更新了」的說明');
   assert.deepEqual(errors, []);
   await context.close();
@@ -370,7 +370,7 @@ test('答錯的題目會回到下一堂課的「弱點加強」，連續答對�
   await page.keyboard.press('Enter');
   // 第二題是文法：選正確答案
   assert.match(await page.locator('.stage-head .kicker').textContent(), /弱點加強 · 第 2 \/ 2 題/);
-  const { GRAMMAR } = await import('../../data/grammar.js');
+  const { GRAMMAR } = await import('../../content/grammar.js');
   await page.keyboard.press(String(GRAMMAR[0].quiz[0].a + 1));
   await page.keyboard.press('Enter');
   assert.match(await page.locator('.stage-head .kicker').textContent(), /今日會話/);
@@ -425,8 +425,7 @@ test('鍵盤操作：Tab 可以走到主要按鈕，Enter、數字鍵、空白�
   assert.equal(await page.evaluate(() => document.activeElement.id), 'app');
   assert.equal(await hash(page), '#/course', '跳到主要內容不會改變頁面');
   // 換頁後焦點在新頁面的標題上
-  await page.locator('a.unit[href="#/course/1"]').click();
-  await page.waitForTimeout(50);
+  await nav(page, () => page.locator('a.unit[href="#/course/1"]').click());
   assert.equal(await page.evaluate(() => document.activeElement.tagName), 'H1');
   // 空白鍵播放主要聲音
   await goto(page, 'review');
@@ -457,9 +456,18 @@ test('網址打錯、進度資料壞掉，App 都還開得起來', async () => {
   await page.waitForSelector('#app h1');
   await goto(page, 'wordlist/%E0%A4%A');
   await page.waitForSelector('#app h1');
+  // 網址裡有選擇器的特殊符號也不會出錯
+  for (const route of ['settings/[', 'settings/a b', 'settings/"x"', 'settings/sync']) {
+    await goto(page, route);
+    assert.equal(await h1(page).textContent(), '設定', route);
+  }
   assert.deepEqual(errors, []);
   await context.close();
-  for (const broken of ['not json at all', '[]', '{"cards": 5, "log": "x", "settings": null, "lessonN": "abc", "custom": {}}', 'null']) {
+  const BROKEN = ['not json at all', '[]', '{"cards": 5, "log": "x", "settings": null, "lessonN": "abc", "custom": {}}', 'null',
+    // 只有幾筆壞掉的資料（匯入的備份或雲端的檔案可能長這樣）
+    '{"v":4,"settings":{"onboarded":true},"cards":{"name":null,"meet":"x"},"custom":[null,{"zh":"沒有英文"}],"log":{"2026-12-01":null},"answers":{"g:g1:0":null},"pairs":{"sip|ship":3},"week":7}',
+    '{"v":4,"settings":{"onboarded":true,"rate":"fast","newPerDay":"many"},"lessonN":2,"lessonStep":{"n":3,"i":1,"types":["dialog","hologram"],"v":4}}'];
+  for (const broken of BROKEN) {
     const ctx = await env.browser.newContext();
     await ctx.addInitScript((text) => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.setItem('english-coach-v1', text); } }, broken);
     const p = await ctx.newPage();
@@ -467,42 +475,18 @@ test('網址打錯、進度資料壞掉，App 都還開得起來', async () => {
     p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(env.url);
     await p.waitForSelector('#app h1');
-    assert.deepEqual(errs, [], `進度是 ${broken.slice(0, 20)} 時`);
+    assert.equal(await p.locator('#app .view').count(), 1, `進度是 ${broken.slice(0, 40)} 時 App 開得起來`);
+    assert.equal(await p.getByRole('heading', { name: 'App 沒有順利開啟' }).count(), 0);
+    // 已經做完開始設定的進度，上課和單字頁也要開得起來
+    if (broken.includes('onboarded')) {
+      for (const route of ['lesson', 'words', 'wordlist', 'stats', 'report']) { await goto(p, route); await p.waitForSelector('#app h1'); assert.equal(/出了點問題/.test(await p.locator('#app').textContent()), false, `${route}：進度是 ${broken.slice(0, 40)}`); }
+    }
+    assert.deepEqual(errs, [], `進度是 ${broken.slice(0, 40)} 時`);
     await ctx.close();
   }
 });
 
-// ---------- 同步：用假的 GitHub 伺服器，兩台裝置共用同一份雲端資料 ----------
-function fakeGitHub() {
-  const gists = new Map();
-  const calls = [];
-  let n = 0;
-  const json = (route, status, body) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
-  const handler = async (route) => {
-    const req = route.request();
-    const url = new URL(req.url());
-    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
-    calls.push(`${req.method()} ${url.pathname}`);
-    if (req.headers().authorization !== 'Bearer good-token') return json(route, 401, { message: 'Bad credentials' });
-    const view = (id) => ({ id, files: Object.fromEntries(Object.entries(gists.get(id)).map(([name, content]) => [name, { filename: name, content, truncated: false }])) });
-    if (url.pathname === '/gists' && req.method() === 'GET') return json(route, 200, [...gists.keys()].map(view));
-    if (url.pathname === '/gists' && req.method() === 'POST') {
-      const body = JSON.parse(req.postData());
-      assert.equal(body.public, false, '同步檔一定是私人的');
-      const id = 'gist' + (++n);
-      gists.set(id, Object.fromEntries(Object.entries(body.files).map(([k, v]) => [k, v.content])));
-      return json(route, 201, view(id));
-    }
-    const m = url.pathname.match(/^\/gists\/(\w+)$/);
-    if (m && gists.has(m[1])) {
-      if (req.method() === 'PATCH') { const body = JSON.parse(req.postData()); for (const [k, v] of Object.entries(body.files)) gists.get(m[1])[k] = v.content; }
-      return json(route, 200, view(m[1]));
-    }
-    return json(route, 404, { message: 'Not Found' });
-  };
-  return { gists, calls, handler };
-}
-
+// ---------- 同步：用假的 GitHub 伺服器（見 helpers.mjs 的 fakeGitHub），兩台裝置共用同一份雲端資料 ----------
 test('同步：兩台裝置用同一組權杖，進度會合併；權杖錯誤有清楚的訊息', { timeout: 120000 }, async () => {
   const gh = fakeGitHub();
   const a = await open(env.browser, env.url, { state: rich(), device: quiet, path: '#/settings/sync' });

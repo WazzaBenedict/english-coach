@@ -11,9 +11,10 @@
 //   n:題型                  數字聽力，例 n:teen
 //   x:endings               聽寫時「聽不見的字尾」：n 是出現次數，bad 是漏掉的次數
 import { S, save } from './store.js';
-import { UNITS } from '../../data/course.js';
-import { GRAMMAR } from '../../data/grammar.js';
+import { UNITS } from '../../content/course.js';
+import { GRAMMAR } from '../../content/grammar.js';
 import { splitEnd, diffWords, normWords } from './text.js';
+import { own } from './util.js';
 
 /** 記錄一次作答 */
 export function logAnswer(key, good) {
@@ -49,7 +50,7 @@ export function logDictation(key, target, typed) {
       // 字尾算漏掉：整個字沒寫對，但寫了沒有字尾的那個字（例如 works 寫成 work）
       if (!p.ok && typedWords.has(normWords(head)[0])) ends.bad++;
     }
-    if (!p.ok) S.misses[word] = (S.misses[word] || 0) + 1;
+    if (!p.ok) S.misses[word] = (own(S.misses, word) ? S.misses[word] : 0) + 1;
   }
   ends.t = Date.now();
   S.answers['x:endings'] = ends;

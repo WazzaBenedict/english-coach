@@ -8,7 +8,7 @@ import { TTS, SR, startListening, stopListening } from '../core/speech.js';
 import { loc } from '../core/words.js';
 import { normWords } from '../core/text.js';
 import { fmtTime, pick } from '../core/util.js';
-import { IELTS } from '../../data/ielts.js';
+import { IELTS } from '../../content/ielts.js';
 
 const TABS = [['info', '考試介紹'], ['access', '聽障安排'], ['speak', '口說'], ['write', '寫作']];
 

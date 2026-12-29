@@ -5,8 +5,9 @@ import { defineRoutes, initRouter, refreshIfLive, parseHash } from './ui/router.
 import { initActivity } from './ui/activity.js';
 import { initInstall } from './ui/install.js';
 import { toast } from './ui/sheet.js';
-import { on } from './core/util.js';
-import { Sync } from './core/sync.js';
+import { on, emit } from './core/util.js';
+import { Sync, SYNC_KEY } from './core/sync.js';
+import { KEY, EPOCH_KEY, absorbStorage } from './core/store.js';
 import { homeView, startView } from './views/home.js';
 import { lessonView } from './views/lesson.js';
 import { courseView } from './views/course.js';
@@ -52,9 +53,23 @@ initRouter();
 // 「跳到主要內容」：不改網址，直接把焦點移到內容
 $('#skip').addEventListener('click', (e) => { e.preventDefault(); $('#app').focus(); });
 
+// ---------- 同一台裝置的其他視窗 ----------
+// 主畫面的 App 和瀏覽器分頁可能同時開著，它們共用同一份進度。
+// 另一個視窗存了進度，這個視窗就把它接進來並更新畫面，免得之後用舊的蓋掉新的。
+const fromOtherWindow = () => { if (absorbStorage()) emit('synced'); };
+window.addEventListener('storage', (e) => {
+  if (e.key === SYNC_KEY || e.key === null) Sync.reload();
+  if (e.key === KEY || e.key === EPOCH_KEY || e.key === null) fromOtherWindow();
+});
+window.addEventListener('pageshow', (e) => { if (e.persisted) fromOtherWindow(); });
+
 // ---------- 同步 ----------
 on('synced', refreshIfLive);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') Sync.flush(); else Sync.run(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { Sync.flush(); return; }
+  fromOtherWindow();   // 在背景時可能沒收到其他視窗的通知，回到前景再對一次
+  Sync.run();
+});
 window.addEventListener('online', () => Sync.run());
 window.addEventListener('pagehide', () => Sync.flush());
 Sync.run();

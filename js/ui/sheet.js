@@ -63,7 +63,8 @@ export function toast(msg, opt = {}) {
 on('toast', (msg) => toast(msg));
 
 // ---------- 查單字 ----------
-const clean = (token) => token.replace(/[’‘]/g, "'").replace(/^[^A-Za-z]+|[^A-Za-z']+$/g, '').replace(/^'+|'+$/g, '');
+// 頭尾的標點去掉。字母用 \p{L} 判斷，café 這種有重音符號的字才不會被切成 caf。
+const clean = (token) => token.replace(/[’‘]/g, "'").replace(/^[^\p{L}]+|[^\p{L}']+$/gu, '').replace(/^'+|'+$/g, '');
 
 /** 把單字加入自訂單字（會排進每日複習） */
 export function addCustomWord(word, zh, ex = '') {
@@ -122,6 +123,6 @@ document.addEventListener('click', (e) => {
   const t = e.target instanceof Element ? e.target.closest('.en.tap .w') : null;
   if (!t) return;
   const text = t.textContent || '';
-  if (!/[A-Za-z]/.test(text)) return;
+  if (!/\p{L}/u.test(text)) return;
   openWord(text);
 });

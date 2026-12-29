@@ -3,7 +3,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { start, open, onboarded, sampleState, ROOT } from './helpers.mjs';
-import { UNITS } from '../../data/course.js';
+import { UNITS } from '../../content/course.js';
 import { allWords } from '../../js/core/words.js';
 
 let env;

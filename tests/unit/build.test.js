@@ -6,8 +6,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { appFiles, buildSW } from '../../tools/gen-sw.mjs';
 import { ICONS } from '../../js/ui/icons.js';
-import { UNITS } from '../../data/course.js';
-import { PACKS } from '../../data/packs.js';
+import { UNITS } from '../../content/course.js';
+import { PACKS } from '../../content/packs.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
@@ -26,6 +26,15 @@ test('離線清單包含首頁用到的每個檔案，而且檔案都存在', ()
   for (const r of refs) assert.ok(files.includes(r), `index.html 用到 ${r}，但它不在離線清單裡`);
   for (const dev of ['package.json', 'README.md', 'sw.js']) assert.equal(files.includes(dev), false, dev);
   assert.equal(files.some((f) => /^(tests|tools|docs|node_modules)\//.test(f)), false);
+});
+
+// 第三版上線時的檔案（git ls-tree 5633203）。第三版的程式是一般 script，第四版是模組：
+// 升級的那幾分鐘瀏覽器可能還留著舊檔案，同一個路徑新舊混用，整個 App 就打不開。
+const V3_FILES = ['README.md', 'css/style.css', 'data/book2.js', 'data/dialogues.js', 'data/grammar.js', 'data/ielts.js', 'data/ipa-gb.js', 'data/plan.js',
+  'data/sounds.js', 'data/units.js', 'data/words.js', 'docs/PLAN.md', 'icon.svg', 'index.html', 'js/core.js', 'js/home.js', 'js/lesson.js', 'js/sync.js', 'js/views.js', 'manifest.json', 'sw.js'];
+
+test('新版的檔案不和第三版撞路徑，只有首頁和 App 資訊檔沿用舊路徑', () => {
+  assert.deepEqual(appFiles().filter((f) => V3_FILES.includes(f)), ['index.html', 'manifest.json']);
 });
 
 test('每個模組匯入的檔案都存在，而且都在離線清單裡', () => {

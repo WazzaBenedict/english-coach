@@ -1,78 +1,23 @@
-// 學習進度：讀取、升級、儲存。進度存在瀏覽器的 localStorage，同步模組會另外存一份到私人 Gist。
+// 學習進度：讀取、儲存、清除。進度存在瀏覽器的 localStorage，同步模組會另外存一份到私人 Gist。
+// 進度的格式、升級與合併規則在 state.js。
 import { dateStr, dayNum, dayToStr, emit, notify } from './util.js';
-import { PHASES } from '../../data/plan.js';
+import { VERSION, CARD_RENAMES, defaults, migrate, normalize, isBackup, mergeStates } from './state.js';
+import { PHASES } from '../../content/plan.js';
+
+export { VERSION, CARD_RENAMES, defaults, migrate, normalize, isBackup };
 
 export const KEY = 'english-coach-v1';          // 沿用舊名稱，舊進度才讀得到
 export const BACKUP_KEY = 'english-coach-backup'; // 升級前的原始進度
 export const DEVICE_KEY = 'english-coach-device'; // 只屬於這台裝置的偏好，不同步
-export const VERSION = 4;
-
-/** 第三版的卡片代號到第四版的對應（改成英式拼字的字） */
-export const CARD_RENAMES = { practice: 'practise' };
+export const EPOCH_KEY = 'english-coach-epoch';   // 這台裝置最後一次把進度「整份換掉」（清除、匯入覆蓋）的時間
 
 const storage = () => { try { return globalThis.localStorage || null; } catch { return null; } };
 
-export function defaults() {
-  return {
-    v: VERSION,
-    start: dateStr(),
-    settings: { rate: 0.8, pitch: 0.9, accent: 'GB', voice: '', newPerDay: 10, showZh: true, marks: true, onboarded: false, daily: 0 },
-    cards: {},      // 卡片代號 -> { due, ivl, ease, reps, t }
-    custom: [],     // 自訂單字 { word, zh, ex, t }
-    log: {},        // 日期 -> { done: {任務:true}, reviews, newCount, sec }
-    grammar: {},    // 文法課代號 -> 最佳答對題數
-    dialogs: {},    // 場景代號 -> true（上完整合課）
-    essays: {},     // 題目索引 -> 文字
-    cando: {},      // 場景代號 -> 自評 1 到 3
-    pairs: {},      // 辨音題代號 -> { n 作答次數, ok 答對次數, t 最後作答時間 }
-    answers: {},    // 題目代號 -> { n 作答次數, bad 答錯次數, run 連續答對次數, t 最後作答時間 }（見 core/answers.js）
-    misses: {},     // 聽寫時漏掉或寫錯的字 -> 次數
-    steps: {},      // 步驟代號 -> { n 做完次數, skip 跳過次數, sec 花的秒數 }
-    lessonN: 0,     // 已完成的課數
-    lessonDate: '', // 最後完成課程的日期
-    lessonStep: null, // 進行中的課：{ n, i, types, v }
-    week: null,     // App 以外的每週練習：{ id, done: {key:true} }
-    essayT: {},     // 題目索引 -> 最後修改時間（同步用）
-    removed: {},    // 已刪除的自訂單字 -> 刪除時間（同步用）
-    settingsT: 0,   // 設定最後修改時間（同步用）
-    updatedAt: 0,
-    resetAt: 0,     // 最後一次清除全部進度的時間（同步用）
-  };
-}
-
-/** 把舊版進度升級到目前版本。可以重複執行，結果一樣。 */
-export function migrate(raw) {
-  const s = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-  const from = s.v || 3;
-  if (from < 4) {
-    if (s.cards) {
-      for (const [a, b] of Object.entries(CARD_RENAMES)) {
-        if (!s.cards[a]) continue;
-        if (!s.cards[b]) s.cards[b] = s.cards[a];
-        delete s.cards[a];
-      }
-    }
-    // 第三版上完 96 課後的複習課不算數，第四版從第 97 課接第三冊
-    if ((s.lessonN || 0) > 96) s.lessonN = 96;
-    s.lessonStep = null;
-  }
-  s.v = Math.max(VERSION, from);
-  return s;
-}
-
-const OBJECT_FIELDS = ['cards', 'log', 'grammar', 'dialogs', 'essays', 'cando', 'pairs', 'answers', 'misses', 'steps', 'essayT', 'removed'];
-
-/** 補齊缺少的欄位，修掉型別不對的欄位 */
-export function normalize(saved) {
-  const base = defaults();
-  const s = Object.assign({}, base, saved);
-  s.settings = Object.assign({}, base.settings, saved && typeof saved.settings === 'object' ? saved.settings : {});
-  for (const k of OBJECT_FIELDS) if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {};
-  if (!Array.isArray(s.custom)) s.custom = [];
-  s.lessonN = Math.max(0, Math.floor(Number(s.lessonN) || 0));
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(s.start || '')) s.start = base.start;
-  return s;
-}
+// 同一台裝置可能同時開著兩個視窗（例如加到主畫面的 App 和瀏覽器分頁），它們共用同一份儲存空間。
+// lastText 是這個視窗最後一次讀到或寫進去的內容，用來發現「另一個視窗存過新的進度」。
+// epoch 是這個視窗看到的「整份換掉」記號，另一個視窗清除或匯入後會變。
+let lastText = null;
+let epoch = '';
 
 export function loadState() {
   const st = storage();
@@ -82,17 +27,45 @@ export function loadState() {
   if (text && typeof saved === 'object' && (saved.v || 3) < VERSION) {
     try { if (!st.getItem(BACKUP_KEY)) st.setItem(BACKUP_KEY, text); } catch { /* 備份放不下就略過 */ }
   }
+  lastText = text;
+  try { epoch = (st && st.getItem(EPOCH_KEY)) || ''; } catch { epoch = ''; }
   return normalize(migrate(saved));
 }
 
-/** 目前的進度。會被整個換掉（同步合併、匯入、清除），所以一律用 S.xxx 讀，不要另外存參考。 */
+/** 目前的進度。會被整個換掉（同步合併、匯入、清除、另一個視窗存檔），所以一律用 S.xxx 讀，不要另外存參考。 */
 export let S = loadState();
 
 export function replaceState(next) { S = normalize(migrate(next)); }
 
+/**
+ * 把另一個視窗存的進度接進來，免得這個視窗用舊的蓋掉新的。
+ * 平常是合併；另一個視窗清除過進度或整份匯入時，這個視窗手上的作廢，直接換成儲存空間裡的那一份。
+ * 回傳這個視窗的進度有沒有因此改變。
+ */
+export function absorbStorage() {
+  const st = storage();
+  if (!st) return false;
+  let text;
+  let mark;
+  try { text = st.getItem(KEY); mark = st.getItem(EPOCH_KEY) || ''; } catch { return false; }
+  if (mark !== epoch) { S = loadState(); return true; }
+  if (!text || text === lastText) return false;
+  let other;
+  try { other = JSON.parse(text); } catch { return false; }
+  lastText = text;
+  const before = JSON.stringify(S);
+  S = normalize(mergeStates(S, other));
+  return JSON.stringify(S) !== before;
+}
+
 export function saveLocal() {
   const st = storage();
-  try { if (st) st.setItem(KEY, JSON.stringify(S)); } catch { notify('無法儲存進度，請檢查瀏覽器的儲存空間或隱私設定'); }
+  if (!st) return;
+  try {
+    absorbStorage();
+    lastText = JSON.stringify(S);
+    st.setItem(KEY, lastText);
+  } catch { notify('無法儲存進度，請檢查瀏覽器的儲存空間或隱私設定'); }
 }
 
 export function save() {
@@ -103,25 +76,52 @@ export function save() {
 
 export function saveSettings() { S.settingsT = Date.now(); save(); }
 
-/** 清除全部進度。同步開啟時，其他裝置也會跟著清除。 */
-export function resetAll() {
+/** 整份換掉之前先做：清掉儲存空間裡的舊進度，並讓這台裝置的其他視窗知道手上的那份作廢了 */
+function wipe() {
   const st = storage();
-  try { if (st) st.removeItem(KEY); } catch { /* 忽略 */ }
+  epoch = String(Date.now());
+  lastText = null;
+  try { if (st) { st.removeItem(KEY); st.setItem(EPOCH_KEY, epoch); } } catch { /* 忽略 */ }
+}
+
+/**
+ * 清除全部進度。
+ * shared 為 true（同步開著）時記下清除時間，其他裝置同步後也會跟著清除。
+ * 沒開同步時只清這台裝置，不留清除時間：之後連上同步時，雲端的進度會合併回來，不會被這次清除波及。
+ */
+export function resetAll(shared = false) {
+  const resetAt = shared ? Date.now() : (S.resetAt || 0);
+  wipe();
   S = normalize({});
-  S.resetAt = S.updatedAt = Date.now();
+  S.resetAt = resetAt;
+  S.updatedAt = Date.now();
   saveLocal();
 }
 
-export const isBackup = (data) => !!data && typeof data === 'object' && !!data.cards && typeof data.cards === 'object' && !!data.settings;
+/** 用匯入的備份整份取代目前的進度（沒開同步時用） */
+export function restore(data) {
+  wipe();
+  S = normalize(migrate(data));
+  saveLocal();
+}
 
-// ---------- 這台裝置的偏好（主題、字體大小），不跟著同步 ----------
+// ---------- 這台裝置的偏好（主題、字體大小、朗讀的聲音），不跟著同步 ----------
 export const device = Object.assign({ theme: 'auto', scale: 0, installHint: 0 }, (() => {
   try { return JSON.parse((storage() && storage().getItem(DEVICE_KEY)) || '{}') || {}; } catch { return {}; }
 })());
 
+const writeDevice = () => { try { const st = storage(); if (st) st.setItem(DEVICE_KEY, JSON.stringify(device)); } catch { /* 忽略 */ } };
+
 export function saveDevice() {
-  try { const st = storage(); if (st) st.setItem(DEVICE_KEY, JSON.stringify(device)); } catch { /* 忽略 */ }
+  writeDevice();
   emit('device');
+}
+
+// 朗讀用哪個聲音：每台裝置、每個瀏覽器有的聲音都不一樣，所以跟著裝置走，不同步。
+// 以前存在進度的設定裡，第一次先沿用那個選擇。
+if (typeof device.voice !== 'string') {
+  device.voice = typeof S.settings.voice === 'string' ? S.settings.voice : '';
+  if (device.voice) writeDevice();
 }
 
 // ---------- 每日紀錄 ----------
@@ -151,12 +151,16 @@ export const isActive = (date) => {
   return !!l && (Object.keys(l.done || {}).length > 0 || l.reviews > 0);
 };
 
-/** 連續天數。今天還沒做不算中斷；中間休息一天也不中斷（研究顯示漏一天對習慣影響很小）。 */
+/**
+ * 連續天數。中間休息一天不中斷（研究顯示漏一天對習慣影響很小），連續兩天沒做才歸零。
+ * 今天還沒做不算；昨天休息、今天還沒做時也還沒中斷，照樣顯示原本的天數。
+ */
 export function streak() {
   const active = (n) => isActive(dayToStr(n));
   let n = dayNum();
   let count = 0;
   if (!active(n)) n--;
+  if (!active(n) && n === dayNum() - 1) n--;
   for (;;) {
     if (active(n)) { count++; n--; } else if (count && active(n - 1)) n--; else break;
   }
@@ -178,6 +182,8 @@ export function weekDone() { return S.week && S.week.id === weekId() ? S.week.do
 export function setWeekDone(key, onOff) {
   if (!S.week || S.week.id !== weekId()) S.week = { id: weekId(), done: {} };
   if (onOff) S.week.done[key] = true; else delete S.week.done[key];
+  // 記下最後一次改的時間：同步時才分得出「後來取消了」和「另一台裝置還沒打勾」
+  S.week.t = Object.assign({}, S.week.t, { [key]: Date.now() });
   save();
 }
 

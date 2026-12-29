@@ -2,8 +2,8 @@
 // 每一步都檢查：沒有程式錯誤、畫面沒有橫向捲動、沒有印出 undefined。最後檢查進度紀錄正確。
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { start, open, onboarded, playLesson } from './helpers.mjs';
-import { UNITS, PER_UNIT } from '../../data/course.js';
+import { start, open, onboarded, playLesson, goto } from './helpers.mjs';
+import { UNITS, PER_UNIT } from '../../content/course.js';
 import { TOTAL_LESSONS, STEP_INFO } from '../../js/core/course.js';
 import { allWords } from '../../js/core/words.js';
 import { resolveAnswer } from '../../js/core/answers.js';
@@ -39,8 +39,7 @@ test(`從第 1 課上到第 ${TOTAL_LESSONS + EXTRA} 課，每天一課`, { time
     // 每隔一陣子逛一下其他頁面，確認有真實資料時也正常
     if (n % 24 === 0) {
       for (const route of ['', 'course', `course/${Math.min(UNITS.length, Math.ceil(n / PER_UNIT))}`, 'words', 'wordlist', 'stats', 'report', 'me', 'plan', 'practice', 'talk', 'grammar', 'read']) {
-        await page.evaluate((hash) => { location.hash = '#/' + hash; }, route);
-        await page.waitForTimeout(30);
+        await goto(page, route);
         const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         assert.ok(over <= 0, `上完第 ${n} 課後，#/${route} 有橫向捲動 ${over}px`);
         const odd = await page.evaluate((re) => (document.querySelector('#app').innerText.match(new RegExp(re)) || [null])[0], ODD);

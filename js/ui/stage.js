@@ -9,7 +9,7 @@
 //   ctx.alive()                          這一步還在不在（給非同步的回呼檢查）
 //
 // 鍵盤：Enter 按主要按鈕，空白鍵播放這一步的主要聲音，數字鍵 1 到 4 選選項，Esc 離開。
-import { h, add, icon, mount } from './dom.js';
+import { h, add, icon, mount, isEnter } from './dom.js';
 import { btn, iconBtn, segs, bar as progressBar } from './components.js';
 import { stopAllAudio } from '../core/speech.js';
 
@@ -91,7 +91,7 @@ export function createStage(root, opt = {}) {
     if (e.key === 'Escape') { if (typing) t.blur(); else if (opt.onclose) opt.onclose(); return; }
     if (typing) return;
     const onControl = !!t && (t.tagName === 'BUTTON' || t.tagName === 'A' || t.tagName === 'SUMMARY' || t.tagName === 'AUDIO');
-    if (e.key === 'Enter' && !onControl) {
+    if (isEnter(e) && !onControl) {
       const p = barEl.querySelector('.btn.primary:not([disabled])');
       if (p) { e.preventDefault(); p.click(); }
     } else if (e.key === ' ' && !onControl) {

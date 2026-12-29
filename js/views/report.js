@@ -2,7 +2,7 @@
 import { h, add, icon } from '../ui/dom.js';
 import { btn, back, card, pill, note, pageHead, empty, linkBtn, bar } from '../ui/components.js';
 import { toast } from '../ui/sheet.js';
-import { dateStr } from '../core/util.js';
+import { dateStr, own } from '../core/util.js';
 import { STEP_INFO } from '../core/course.js';
 import { buildReport, reportHasData, reportText } from '../core/report.js';
 
@@ -63,6 +63,6 @@ export function reportView(ctx) {
     r.numbers.length ? block('數字聽力', '每一種題型的答對率。',
       r.numbers.map((x) => meter(NUM_KIND[x.type] || x.type, 100 - x.wrong))) : null,
     skipped.length ? block('常跳過的步驟', '常跳過代表這個練習可能太難、太長或不好用，值得調整。',
-      skipped.map((s) => row((STEP_INFO[s.type] || [s.type])[0], `跳過 ${s.skipped} 次，做完 ${s.done} 次`))) : null,
+      skipped.map((s) => row(own(STEP_INFO, s.type) ? STEP_INFO[s.type][0] : s.type, `跳過 ${s.skipped} 次，做完 ${s.done} 次`))) : null,
     note('答錯過的題目會出現在每天課程的「弱點加強」。連續答對兩次後就不會再出現。'));
 }

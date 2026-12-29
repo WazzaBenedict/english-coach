@@ -83,6 +83,28 @@ test('連續天數：今天還沒做不算中斷，休息一天不中斷，休�
   assert.equal(store.streak(), 1, '只做複習也算');
 });
 
+test('連續天數：昨天休息、今天還沒做，數字不會先掉到 0 再跳回來', () => {
+  const ten = (from) => Object.fromEntries(Array.from({ length: 10 }, (_, k) => [day(from - k), active]));
+  store.replaceState({ v: 4, log: ten(-2) });
+  assert.equal(store.streak(), 10, '昨天休息、今天還沒做：還沒中斷');
+  store.replaceState({ v: 4, log: Object.assign(ten(-2), { [day(0)]: active }) });
+  assert.equal(store.streak(), 11, '今天做了就接下去');
+  store.replaceState({ v: 4, log: ten(-3) });
+  assert.equal(store.streak(), 0, '連續兩天沒做（今天還沒做也一樣）就中斷');
+  store.replaceState({ v: 4, log: Object.assign(ten(-3), { [day(0)]: active }) });
+  assert.equal(store.streak(), 1);
+});
+
+test('每週練習：打勾和取消都記下時間，同步時才分得出先後', () => {
+  store.replaceState({ v: 4 });
+  const before = Date.now();
+  store.setWeekDone('talk', true);
+  store.setWeekDone('read', true);
+  store.setWeekDone('talk', false);
+  assert.deepEqual(store.weekDone(), { read: true });
+  assert.ok(store.S.week.t.talk >= before && store.S.week.t.read >= before);
+});
+
 test('每日紀錄與學習時間', () => {
   store.replaceState({ v: 4 });
   store.markTask('words');

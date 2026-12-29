@@ -1,5 +1,5 @@
 // 單字：今日複習、單字表、自訂單字、主題字包。
-import { h, add, icon, mount } from '../ui/dom.js';
+import { h, add, icon, mount, isEnter } from '../ui/dom.js';
 import { btn, linkBtn, back, pill, pageHead, item, list, seg, empty, field, sayBtn, iconBtn } from '../ui/components.js';
 import { go } from '../ui/router.js';
 import { createStage } from '../ui/stage.js';
@@ -7,7 +7,7 @@ import { openSheet, confirmSheet, openWord, addCustomWord, toast } from '../ui/s
 import { S, save, markTask } from '../core/store.js';
 import { LEVELS, PACK_IDS, allWords } from '../core/words.js';
 import { buildQueue, freshPool, wordStats, cardStatus } from '../core/srs.js';
-import { PACKS } from '../../data/packs.js';
+import { PACKS } from '../../content/packs.js';
 import { cardRunner } from './steps.js';
 
 const STATUS_TONE = { new: '', mature: 'ok', due: 'accent', wait: '' };
@@ -108,7 +108,7 @@ function openAddWord(onadded) {
     body: [h('p.small.muted', '閱讀或聊天時遇到的生字加進來，會優先排進每日複習。'), field('英文單字', word), field('中文意思', zh), field('例句', ex)],
     actions: [btn('加入', { kind: 'primary', icon: 'plus', onclick: submit })],
   });
-  [word, zh, ex].forEach((el) => el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } }));
+  [word, zh, ex].forEach((el) => el.addEventListener('keydown', (e) => { if (isEnter(e)) { e.preventDefault(); submit(); } }));
   word.focus();
 }
 

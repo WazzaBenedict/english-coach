@@ -2,8 +2,8 @@
 // 卡片有兩種：單字卡（代號就是單字，自訂單字是 my:單字）和句子卡（c:場景代號:第幾句）。
 import { dayNum, shuffle } from './util.js';
 import { S, save, todayLog } from './store.js';
-import { allWords, loc } from './words.js';
-import { UNITS, PER_UNIT } from '../../data/course.js';
+import { RAW_WORDS, allWords, loc } from './words.js';
+import { UNITS, PER_UNIT } from '../../content/course.js';
 
 export const GRADES = ['忘記', '困難', '記得', '簡單'];
 
@@ -81,14 +81,29 @@ export function buildQueue() {
   return { due: shuffle(due), fresh: fresh.slice(0, left), freshTotal: fresh.length };
 }
 
+let builtIn = null;
+
+/**
+ * 還對得到單字或句子的卡片，回傳 [代號, 卡片] 的陣列。
+ * 教材改版或自訂單字刪掉後對不到的卡片不算數：算進去的話，「待複習」會一直有數字，卻永遠複習不到。
+ */
+export function liveCards() {
+  if (!builtIn) {
+    builtIn = new Set(RAW_WORDS.map((w) => w.id));
+    UNITS.forEach((u) => u.lines.forEach((l, i) => builtIn.add(chunkId(u, i))));
+  }
+  const mine = new Set(S.custom.map((c) => 'my:' + c.word));
+  return Object.entries(S.cards).filter(([id]) => builtIn.has(id) || mine.has(id));
+}
+
 export function dueCount() {
   const today = dayNum();
-  return Object.values(S.cards).filter((c) => c.due <= today).length;
+  return liveCards().filter(([, c]) => c.due <= today).length;
 }
 
 export function wordStats() {
   const today = dayNum();
-  const all = Object.entries(S.cards);
+  const all = liveCards();
   const cards = all.filter(([id]) => !id.startsWith('c:')).map(([, c]) => c);
   return {
     total: allWords().filter((w) => !w.pack || S.cards[w.id]).length,

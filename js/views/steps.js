@@ -1,18 +1,18 @@
 // 課堂上的每一種練習。
 // 步驟：STEPS[代號](ctx, c, done)。ctx 是練習舞台給的畫面工具（見 js/ui/stage.js），c 是這一課的內容（見 lessonContent），做完呼叫 done()。
 // 單題：ask 開頭的函式出一題，自由練習和「弱點加強」也用它們。opt.key 是題目代號，有給就會記錄作答（見 core/answers.js）。
-import { h, add, icon, mount } from '../ui/dom.js';
+import { h, add, icon, mount, isEnter } from '../ui/dom.js';
 import { btn, card, pill, note, enText, speak, sayPair, sayText, sentence, diffText, legend, choices, playAll } from '../ui/components.js';
 import { toast } from '../ui/sheet.js';
 import { S, save, markTask } from '../core/store.js';
 import { TTS, SR, Rec, startListening, stopListening, stopAllAudio } from '../core/speech.js';
 import { allWords, loc, pairsL, pairKey } from '../core/words.js';
 import { buildQueue, gradeCard, nextIntervalLabel, GRADES, lessonWords, chunkId } from '../core/srs.js';
-import { myLines, numQuestion, aiPrompt } from '../core/course.js';
+import { myLines, buildLines, numQuestion, aiPrompt } from '../core/course.js';
 import { logAnswer, logDictation, weakItems } from '../core/answers.js';
 import { normWords } from '../core/text.js';
 import { shuffle, notify } from '../core/util.js';
-import { GRAMMAR } from '../../data/grammar.js';
+import { GRAMMAR } from '../../content/grammar.js';
 
 const who = (l) => h('div.who', l[0] === 'B' ? 'B · 你' : 'A');
 const finePointer = () => !!window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -215,7 +215,7 @@ export function askRecall(ctx, l, opt) {
 }
 
 /**
- * 出一題辨音。cur 是一組最小對比（見 data/sounds.js）。
+ * 出一題辨音。cur 是一組最小對比（見 content/sounds.js）。
  * opt: { kicker, hint, nextLabel, onnext(), onanswer(答對了嗎), voice }
  */
 export function askPair(ctx, cur, opt) {
@@ -288,7 +288,7 @@ export function askDictation(ctx, line, opt) {
     });
   };
   input.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' || e.repeat) return;
+    if (!isEnter(e) || e.repeat) return;
     e.preventDefault();
     if (input.readOnly) opt.onnext(); else check();
   });
@@ -481,9 +481,7 @@ export const STEPS = {
   },
 
   build(ctx, c, done) {
-    const fits = (l) => { const n = l[1].split(/\s+/).length; return n >= 3 && n <= 10; };
-    const pool = myLines(c).filter(fits);
-    const lines = shuffle(pool.length ? pool : c.lines).slice(0, 2);
+    const lines = shuffle(buildLines(c)).slice(0, 2);
     let i = 0;
     const ask = () => askBuild(ctx, lines[i], {
       kicker: `組句 · 第 ${i + 1} / ${lines.length} 句`,

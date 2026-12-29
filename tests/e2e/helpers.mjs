@@ -1,5 +1,6 @@
 // 端對端測試的共用工具：啟動瀏覽器、假的語音朗讀、預先放好的學習進度。
 import fs from 'node:fs';
+import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -17,7 +18,10 @@ export async function start() {
   return { url, browser, overrides, headers, stop: async () => { await browser.close(); server.close(); } };
 }
 
-/** 無頭瀏覽器沒有語音引擎，所以換成一個會立刻「唸完」的假朗讀，並記下唸過的句子 */
+/**
+ * 無頭瀏覽器沒有語音引擎，所以換成一個會立刻「唸完」的假朗讀，並記下唸過的句子。
+ * 把 window.__silentCancel 設成 true，被取消的聲音就不會通知結束（有些瀏覽器是這樣，iPhone 的 Safari 尤其常見）。
+ */
 export function fakeSpeech() {
   window.__spoken = [];
   const voices = [
@@ -33,7 +37,7 @@ export function fakeSpeech() {
     cancel() {
       timers.forEach(clearTimeout); timers = [];
       const u = current; current = null;
-      if (u && u.onerror) setTimeout(() => u.onerror({ error: 'interrupted' }), 0);
+      if (u && u.onerror && !window.__silentCancel) setTimeout(() => u.onerror({ error: 'interrupted' }), 0);
     },
     speak(u) {
       window.__spoken.push(u.text);
@@ -175,12 +179,35 @@ export async function open(browser, url, opt = {}) {
     if (sync) localStorage.setItem('english-coach-sync', JSON.stringify(sync));
   }, { state: opt.state || null, device: opt.device || null, sync: opt.sync || null });
   const page = await context.newPage();
+  // E2E_CPU=4 會把頁面的執行速度放慢 4 倍，用來找出「測試動作太快、畫面還沒跟上」的問題（GitHub 上的機器比較慢）
+  const slow = Number(process.env.E2E_CPU) || 0;
+  if (slow > 1) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: slow });
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-  page.on('requestfailed', (r) => errors.push('requestfailed: ' + r.url()));
+  // 重新整理或換頁時，還沒下載完的檔案會被瀏覽器取消（ERR_ABORTED），那不是錯誤；其他的下載失敗才算
+  page.on('requestfailed', (r) => { const why = (r.failure() || {}).errorText || ''; if (why !== 'net::ERR_ABORTED') errors.push(`requestfailed: ${r.url()} ${why}`); });
   if (opt.path !== null) await page.goto(url + (opt.path || ''));
   return { page, context, errors };
+}
+
+/**
+ * 換到另一頁（改網址 # 後面的路徑），等路由把新的頁面畫完才回來。
+ * 不用固定的等待時間：機器比較慢的時候（例如 GitHub 上的檢查）固定時間會不夠。
+ */
+export const goto = (page, route) => page.evaluate((r) => new Promise((resolve) => {
+  const target = '#/' + r;
+  if (location.hash === target) { resolve(); return; }
+  // App 的路由比這裡早登記，所以輪到這裡的時候新的頁面已經畫好了
+  window.addEventListener('hashchange', () => setTimeout(resolve, 0), { once: true });
+  location.hash = target;
+}), route);
+
+/** 做一個會換頁的動作（按按鈕或連結），等路由把新的頁面畫完才回來 */
+export async function nav(page, action) {
+  const done = page.evaluate(() => new Promise((resolve) => { window.addEventListener('hashchange', () => setTimeout(resolve, 0), { once: true }); }));
+  await action();
+  await done;
 }
 
 /** 已經做完開始設定的進度 */
@@ -231,4 +258,38 @@ export function sampleState(words, units, lessons = 9) {
     steps: { dialog: { n: 9, skip: 0, sec: 1800 }, shadow: { n: 6, skip: 3, sec: 1500 }, dict: { n: 8, skip: 1, sec: 900 }, build: { n: 9, skip: 0, sec: 1100 } },
     custom: [{ word: 'deadline', zh: '截止日', ex: 'The deadline is Friday.', t: 5 }],
   });
+}
+
+/**
+ * 假的 GitHub Gist 服務，用 context.route('https://api.github.com/**', gh.handler) 接上。
+ * gists 是「代號 -> { 檔名: 內容 }」，測試可以直接放資料進去或讀出來；calls 記下每一次呼叫。
+ */
+export function fakeGitHub() {
+  const gists = new Map();
+  const calls = [];
+  let n = 0;
+  const json = (route, status, body) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+  const handler = async (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+    calls.push(`${req.method()} ${url.pathname}`);
+    if (req.headers().authorization !== 'Bearer good-token') return json(route, 401, { message: 'Bad credentials' });
+    const view = (id) => ({ id, files: Object.fromEntries(Object.entries(gists.get(id)).map(([name, content]) => [name, { filename: name, content, truncated: false }])) });
+    if (url.pathname === '/gists' && req.method() === 'GET') return json(route, 200, [...gists.keys()].map(view));
+    if (url.pathname === '/gists' && req.method() === 'POST') {
+      const body = JSON.parse(req.postData());
+      assert.equal(body.public, false, '同步檔一定是私人的');
+      const id = 'gist' + (++n);
+      gists.set(id, Object.fromEntries(Object.entries(body.files).map(([k, v]) => [k, v.content])));
+      return json(route, 201, view(id));
+    }
+    const m = url.pathname.match(/^\/gists\/(\w+)$/);
+    if (m && gists.has(m[1])) {
+      if (req.method() === 'PATCH') { const body = JSON.parse(req.postData()); for (const [k, v] of Object.entries(body.files)) gists.get(m[1])[k] = v.content; }
+      return json(route, 200, view(m[1]));
+    }
+    return json(route, 404, { message: 'Not Found' });
+  };
+  return { gists, calls, handler };
 }

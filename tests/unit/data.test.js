@@ -1,14 +1,14 @@
 // 內容檢查：每個單元、文法課、單字的欄位都完整，格式正確，沒有混入美式拼字。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { UNITS, BOOKS } from '../../data/course.js';
-import { GRAMMAR } from '../../data/grammar.js';
-import { SOUNDS, PAIRS } from '../../data/sounds.js';
-import { EXTRA_WORDS } from '../../data/words-extra.js';
-import { PACKS } from '../../data/packs.js';
-import { GLOSSARY } from '../../data/glossary.js';
-import { IELTS } from '../../data/ielts.js';
-import { PHASES, TIPS, REPAIR, SHOW_CARDS } from '../../data/plan.js';
+import { UNITS, BOOKS } from '../../content/course.js';
+import { GRAMMAR } from '../../content/grammar.js';
+import { SOUNDS, PAIRS } from '../../content/sounds.js';
+import { EXTRA_WORDS } from '../../content/words-extra.js';
+import { PACKS } from '../../content/packs.js';
+import { GLOSSARY } from '../../content/glossary.js';
+import { IELTS } from '../../content/ielts.js';
+import { PHASES, TIPS, REPAIR, SHOW_CARDS } from '../../content/plan.js';
 import { ICONS } from '../../js/ui/icons.js';
 import { parseRows, stems, unitWords, lookup, RAW_WORDS } from '../../js/core/words.js';
 
@@ -256,5 +256,5 @@ test('課文裡的每個字都查得到（單字卡、字包或小字典）', ()
       if (!lookup(tok)) missing.set(key, where);
     }
   }
-  assert.deepEqual([...missing].map(([k, where]) => `${k}（${where}）`), [], '這些字點了會查不到，請加進 data/glossary.js');
+  assert.deepEqual([...missing].map(([k, where]) => `${k}（${where}）`), [], '這些字點了會查不到，請加進 content/glossary.js');
 });

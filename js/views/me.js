@@ -4,14 +4,15 @@ import { btn, linkBtn, back, card, pill, note, pageHead, item, list, seg, field,
 import { go } from '../ui/router.js';
 import { confirmSheet, toast } from '../ui/sheet.js';
 import { setTheme, setScale } from '../ui/shell.js';
-import { S, BACKUP_KEY, device, saveSettings, save, saveLocal, replaceState, resetAll, isBackup, streak, totals, isActive, currentWeek, currentPhase } from '../core/store.js';
+import { S, BACKUP_KEY, device, saveDevice, saveSettings, save, replaceState, restore, resetAll, isBackup, streak, totals, isActive, currentWeek, currentPhase } from '../core/store.js';
 import { dateStr, dayNum, dayToStr, pad, on } from '../core/util.js';
 import { wordStats } from '../core/srs.js';
 import { UNITS, TOTAL_LESSONS } from '../core/course.js';
 import { TTS } from '../core/speech.js';
 import { isGB } from '../core/words.js';
-import { Sync, mergeStates } from '../core/sync.js';
-import { PHASES } from '../../data/plan.js';
+import { Sync } from '../core/sync.js';
+import { importStates } from '../core/state.js';
+import { PHASES } from '../../content/plan.js';
 import { weakPairs } from './practice.js';
 
 export const APP_VERSION = '4.0.0';
@@ -198,34 +199,34 @@ function appearance(ctx) {
 }
 
 function voiceSection(ctx) {
-  const s = S.settings;
+  // 設定一律從 S.settings 讀寫，不另外存參考：同步合併後 S 會整個換掉，存著的舊參考寫了也沒用
   const sample = enText(TEST_SENTENCE, { tap: false });
   const voices = TTS.list();
   const out = (v) => h('output', String(v));
-  const rateOut = out(s.rate);
-  const pitchOut = out(s.pitch);
+  const rateOut = out(S.settings.rate);
+  const pitchOut = out(S.settings.pitch);
   return section('voice', 'volume-2', '聲音',
     h('p.small.muted', '建議戴耳機或助聽器。每個語音的清晰度不同，逐一試聽，選你聽得最清楚的。'),
-    h('div.field', h('span.field-label', '口音'), seg([['GB', '英國'], ['US', '美國']], isGB() ? 'GB' : 'US', (k) => { s.accent = k; s.voice = ''; saveSettings(); ctx.redraw(); TTS.speak(TEST_SENTENCE); }, '口音'),
+    h('div.field', h('span.field-label', '口音'), seg([['GB', '英國'], ['US', '美國']], isGB() ? 'GB' : 'US', (k) => { S.settings.accent = k; device.voice = ''; saveDevice(); saveSettings(); ctx.redraw(); TTS.speak(TEST_SENTENCE); }, '口音'),
       h('small.muted', '口音會一起改變朗讀的聲音、語音辨識、音標和拼字。IELTS 的聽力以英國口音為主。')),
     TTS.ok && TTS.voices.length && !voices.length ? note(`這台裝置沒有安裝${isGB() ? '英國' : '美國'}口音的語音，瀏覽器可能會用其他口音朗讀。電腦請改用 Edge 或 Chrome；手機請到系統的「文字轉語音」設定下載 English (${isGB() ? 'United Kingdom' : 'United States'}) 語音。`, { icon: 'info', tone: 'info' }) : null,
     TTS.ok ? null : note('這個瀏覽器不支援語音朗讀，請改用 Chrome、Edge 或 Safari。', { icon: 'triangle-alert' }),
-    field('語音', h('select', { onchange: (e) => { s.voice = e.target.value; saveSettings(); speak(sample); } },
-      h('option', { value: '' }, '自動選擇'), voices.map((v) => h('option', { value: v.name, selected: v.name === s.voice }, `${v.name}（${v.lang}）`)))),
+    field('語音', h('select', { onchange: (e) => { device.voice = e.target.value; saveDevice(); speak(sample); } },
+      h('option', { value: '' }, '自動選擇'), voices.map((v) => h('option', { value: v.name, selected: v.name === device.voice }, `${v.name}（${v.lang}）`))),
+      '每台裝置有的語音不一樣，所以這一項只套用在這台裝置。'),
     h('label.field', h('span.kv', h('span.field-label', '語速'), rateOut),
-      h('input', { type: 'range', min: '0.4', max: '1.2', step: '0.05', value: String(s.rate), oninput: (e) => { s.rate = Number(e.target.value); rateOut.textContent = String(s.rate); saveSettings(); } })),
+      h('input', { type: 'range', min: '0.4', max: '1.2', step: '0.05', value: String(S.settings.rate), oninput: (e) => { S.settings.rate = Number(e.target.value); rateOut.textContent = String(S.settings.rate); saveSettings(); } })),
     h('label.field', h('span.kv', h('span.field-label', '音高'), pitchOut),
-      h('input', { type: 'range', min: '0.5', max: '1.5', step: '0.05', value: String(s.pitch), oninput: (e) => { s.pitch = Number(e.target.value); pitchOut.textContent = String(s.pitch); saveSettings(); } }),
+      h('input', { type: 'range', min: '0.5', max: '1.5', step: '0.05', value: String(S.settings.pitch), oninput: (e) => { S.settings.pitch = Number(e.target.value); pitchOut.textContent = String(S.settings.pitch); saveSettings(); } }),
       h('small.muted', '音高調低會讓聲音比較低沉，有些高頻聽損的人覺得比較清楚。')),
     h('div.stack.sm', sample, h('div.row', sayText('試聽', sample, { kind: 'tonal' }), sayText('慢速', sample, { slow: true }))));
 }
 
 function learning(ctx) {
-  const s = S.settings;
   const time = h('input', { type: 'time', value: device.remind || '20:00', 'aria-label': '提醒時間', onchange: (e) => { device.remind = e.target.value || '20:00'; } });
   return section('learn', 'graduation-cap', '學習',
-    toggle('標出容易聽不見的字尾', s.marks !== false, (v) => { s.marks = v; saveSettings(); ctx.redraw(); }, '在 -s、-ed 和縮寫下面畫底線'),
-    field('每天新單字數', h('input', { type: 'number', min: '0', max: '50', inputmode: 'numeric', value: String(s.newPerDay), onchange: (e) => { s.newPerDay = Math.max(0, Math.min(50, Math.floor(Number(e.target.value)) || 0)); e.target.value = String(s.newPerDay); saveSettings(); } }),
+    toggle('標出容易聽不見的字尾', S.settings.marks !== false, (v) => { S.settings.marks = v; saveSettings(); ctx.redraw(); }, '在 -s、-ed 和縮寫下面畫底線'),
+    field('每天新單字數', h('input', { type: 'number', min: '0', max: '50', inputmode: 'numeric', value: String(S.settings.newPerDay), onchange: (e) => { S.settings.newPerDay = Math.max(0, Math.min(50, Math.floor(Number(e.target.value)) || 0)); e.target.value = String(S.settings.newPerDay); saveSettings(); } }),
       '自由複習時每天最多加入幾個新字。每天的課另外會教那一課的單字。'),
     field('開始日期', h('input', { type: 'date', value: S.start, max: dateStr(), onchange: (e) => { if (e.target.value && e.target.value <= dateStr()) { S.start = e.target.value; saveSettings(); toast(`現在是第 ${currentWeek()} 週`); } } }), '用來計算現在是第幾週、哪個階段。'),
     h('div.field', h('span.field-label', '每天提醒'), h('div.row.nowrap', h('div.grow', time), btn('加入行事曆', { icon: 'bell', onclick: () => { download('english-coach-reminder.ics', reminderICS(time.value || '20:00'), 'text/calendar'); toast('用行事曆開啟下載的檔案，就會每天提醒'); } })),
@@ -278,8 +279,9 @@ function backup(ctx) {
     if (!isBackup(data)) { toast('這不是有效的備份檔'); return; }
     const ok = await confirmSheet({ title: '匯入備份？', text: Sync.on ? '匯入的進度會和目前的進度合併，並同步到雲端。' : '匯入會覆蓋這台裝置目前的進度。', ok: '匯入' });
     if (!ok) return;
-    if (Sync.on) { replaceState(mergeStates(S, data)); save(); Sync.run(); } else { replaceState(data); saveLocal(); }
-    toast('已匯入');
+    if (Sync.on) { replaceState(importStates(S, data)); save(); Sync.run(); } else restore(data);
+    // 把匯入後的結果說出來，使用者才知道真的進來了
+    toast(`已匯入。現在完成 ${S.lessonN} 課，有 ${Object.keys(S.cards).length} 張複習卡`);
     ctx.redraw();
   } });
   let old = null;
@@ -293,9 +295,9 @@ function backup(ctx) {
       h('div.stack.sm', h('p.small.muted', '升級時自動留了一份舊版進度。新版用起來沒問題的話不用理它；需要時可以下載保存。'),
         h('div.row', btn('下載舊版進度', { size: 'sm', icon: 'download', onclick: () => download('english-coach-v3-backup.json', old, 'application/json') })))) : null,
     h('div.row', btn('清除全部進度', { kind: 'danger', icon: 'trash-2', onclick: async () => {
-      const ok = await confirmSheet({ title: '清除全部學習進度？', text: Sync.on ? '所有已同步裝置和雲端的進度都會清除，無法復原。' : '這個動作無法復原。建議先匯出備份。', ok: '清除', danger: true });
+      const ok = await confirmSheet({ title: '清除全部學習進度？', text: Sync.on ? '所有已同步裝置和雲端的進度都會清除，無法復原。建議先匯出備份。' : '只會清除這台裝置的進度，無法復原。建議先匯出備份。', ok: '清除', danger: true });
       if (!ok) return;
-      resetAll();
+      resetAll(Sync.on);
       if (Sync.on) Sync.run(true);
       toast('已清除');
       go('#/');
@@ -314,7 +316,8 @@ export function settingsView(ctx) {
   add(ctx.root, back('我的', '#/me'), pageHead('設定'), appearance(ctx), voiceSection(ctx), learning(ctx), syncSection(ctx), backup(ctx), about());
   ctx.onLeave(on('voices', () => { if (!document.activeElement || document.activeElement === document.body) ctx.redraw(); }));
   ctx.onLeave(on('sync-status', () => { const p = ctx.root.querySelector('#set-sync .pill'); if (p && Sync.on) p.textContent = Sync.text(); }));
-  const target = ctx.args[0] ? ctx.root.querySelector('#set-' + ctx.args[0]) : null;
+  // 用 id 比對，不把網址裡的字拼進選擇器（網址有特殊符號時 querySelector 會出錯）
+  const target = ctx.args[0] ? [...ctx.root.querySelectorAll('section.setting')].find((x) => x.id === 'set-' + ctx.args[0]) : null;
   if (target) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
 }
 

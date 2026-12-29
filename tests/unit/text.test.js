@@ -104,3 +104,39 @@ test('美式口音：拼字和音標換成美式，代號不變', () => {
   S.settings.accent = 'GB';
   assert.equal(pairsL().find((p) => p.b === "can't").ib, '/kɑːnt/');
 });
+
+test('有重音符號的字：café 和 cafe 算同一個字，查字時不會被切成 caf', () => {
+  assert.deepEqual(normWords('The café is open.'), ['the', 'cafe', 'is', 'open']);
+  assert.equal(compareWords('Let us meet at the café.', 'let us meet at the cafe').score, 100);
+  assert.equal(compareWords('Let us meet at the café.', 'let us meet at the café').score, 100);
+  assert.equal(compareWords('Let us meet at the café.', 'let us meet at the caf').score, 83, '少打一個字母還是算錯');
+  assert.deepEqual(diffWords('A café.', 'a cafe').parts.filter((p) => p.ok !== null).map((p) => p.ok), [true, true]);
+  assert.equal(stems('café,')[0], 'café');
+  const hit = lookup('café');
+  assert.ok(hit && /caf/.test(hit.word), '教材裡出現的 café 查得到');
+});
+
+test('一個片段裡有兩個字（five-minute、half-past）：漏掉後面的字時，標錯的是真的漏掉的那個字', () => {
+  const marks = (target, said) => Object.fromEntries(diffWords(target, said).parts.filter((p) => p.ok !== null).map((p) => [p.text, p.ok]));
+  assert.deepEqual(marks("No, it's about a five-minute walk.", "No, it's about a five-minute xxxx"),
+    { 'No,': true, "it's": true, about: true, a: true, 'five-minute': true, 'walk.': false });
+  assert.deepEqual(marks('The meeting is at half-past nine.', 'The meeting is at past nine.'),
+    { The: true, meeting: true, is: true, at: true, 'half-past': false, 'nine.': true });
+  assert.equal(diffWords('The Wi-Fi password is on a card.', 'the wifi password is on a card').parts.find((p) => p.text === 'Wi-Fi').ok, false);
+  assert.equal(diffWords('The Wi-Fi password is on a card.', 'the wi fi password is on a card').score, 100, '分開打也算對');
+});
+
+test('打的字剛好是程式內建的名稱（constructor）也不會出錯', () => {
+  assert.equal(toUS('constructor'), 'constructor');
+  assert.equal(toUS('Constructor toString valueOf'), 'Constructor toString valueOf');
+  assert.deepEqual(normWords('A constructor.'), ['a', 'constructor']);
+  assert.equal(compareWords('I like it.', 'I like the constructor').score, 67);
+  assert.equal(stems('constructor')[0], 'constructor');
+  assert.ok(stems('constructor').every((x) => typeof x === 'string'));
+  assert.equal(lookup('constructor'), null);
+});
+
+test('不是文法字尾的 s 不畫底線：afterwards、nowadays、whereas、yours', () => {
+  for (const w of ['afterwards', 'indoors', 'nowadays', 'whereas', 'yours', 'Nowadays,']) assert.equal(end(w), '', w);
+  for (const w of ['stairs', 'clothes', 'goes', 'has']) assert.equal(end(w), 's', w);
+});

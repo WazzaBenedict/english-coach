@@ -6,7 +6,7 @@ import { confirmSheet, toast } from '../ui/sheet.js';
 import { S } from '../core/store.js';
 import { allWords } from '../core/words.js';
 import { UNITS, BOOKS, PER_UNIT, TOTAL_LESSONS, firstLessonOf, bookOf, unitProgress, startFromUnit, lessonState } from '../core/course.js';
-import { GRAMMAR } from '../../data/grammar.js';
+import { GRAMMAR } from '../../content/grammar.js';
 import { wordRow } from './words.js';
 
 const CANDO = { 3: ['可以', 'ok'], 2: ['差不多', 'ok'], 1: ['再練', 'accent'] };

@@ -3,7 +3,8 @@ import { toUS } from './words.js';
 
 // 「聽不見的文法」：-s、-ed 和縮寫的字尾能量集中在高頻，高頻聽損的人很可能聽不到，所以在畫面上畫底線。
 const NO_S = new Set(['this', 'yes', 'was', 'always', 'sometimes', 'perhaps', 'across', 'its', 'his', 'news', 'plus', 'bus', 'gas',
-  'upstairs', 'downstairs', 'towards', 'besides', 'thanks', 'alex', 'wales', 'series', 'species', 'lens', 'tennis', 'paris', 'james', 'thomas', 'christmas']);
+  'upstairs', 'downstairs', 'towards', 'besides', 'thanks', 'alex', 'wales', 'series', 'species', 'lens', 'tennis', 'paris', 'james', 'thomas', 'christmas',
+  'afterwards', 'indoors', 'outdoors', 'nowadays', 'whereas', 'yours', 'hers', 'ours', 'theirs']);
 const NO_ED = new Set(['need', 'bed', 'red', 'feed', 'speed', 'hundred', 'indeed', 'seed', 'weed', 'shed', 'sled', 'bleed', 'breed', 'greed']);
 
 /**
@@ -37,8 +38,9 @@ export function tokenize(text) {
   });
 }
 
-/** 比對前的正規化：小寫、去標點、英美拼字視為相同 */
-export const normWords = (s) => toUS(String(s).toLowerCase().replace(/[’‘]/g, "'")).replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter(Boolean);
+/** 比對前的正規化：小寫、去標點、去掉字母上的重音符號（café 和 cafe 算同一個字）、英美拼字視為相同 */
+export const normWords = (s) => toUS(String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’‘]/g, "'"))
+  .replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter(Boolean);
 
 /** 目標句的每個字有沒有被說對或寫對（最長共同子序列），以及答對的百分比 */
 export function compareWords(target, said) {
@@ -66,8 +68,12 @@ export function diffWords(target, said) {
   const { hit, score } = compareWords(target, said);
   let k = 0;
   const parts = tokenize(target).map((t) => {
-    if (!t.word || !normWords(t.text).length) return { text: t.text, ok: null };
-    return { text: t.text, ok: hit[k++] };
+    // 一個片段可能包含不只一個字（five-minute、Wi-Fi、half-past），裡面每個字都對才算對
+    const n = t.word ? normWords(t.text).length : 0;
+    if (!n) return { text: t.text, ok: null };
+    const ok = hit.slice(k, k + n).every(Boolean);
+    k += n;
+    return { text: t.text, ok };
   });
   return { parts, score };
 }

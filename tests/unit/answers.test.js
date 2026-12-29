@@ -6,8 +6,8 @@ import { buildReport, reportHasData, reportText, REPORT_SCHEMA } from '../../js/
 import { lessonTypes } from '../../js/core/course.js';
 import { gradeCard } from '../../js/core/srs.js';
 import { mergeStates, dropBefore } from '../../js/core/sync.js';
-import { UNITS } from '../../data/course.js';
-import { GRAMMAR } from '../../data/grammar.js';
+import { UNITS } from '../../content/course.js';
+import { GRAMMAR } from '../../content/grammar.js';
 
 const fresh = (over = {}) => replaceState(Object.assign({ v: 4 }, over));
 const st = (over = {}) => Object.assign(normalize({ v: 4 }), over);

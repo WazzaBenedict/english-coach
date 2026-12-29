@@ -1,8 +1,8 @@
 // 課程邏輯：第 n 課上什麼、有哪些步驟、上完之後記錄什麼。
 // 課程依「完成了幾堂」前進，不是依日期，所以漏掉一天不會跳過內容。
-import { UNITS, PER_UNIT, BOOKS } from '../../data/course.js';
-import { IELTS } from '../../data/ielts.js';
-import { dateStr, dayNum, pick, shuffle } from './util.js';
+import { UNITS, PER_UNIT, BOOKS } from '../../content/course.js';
+import { IELTS } from '../../content/ielts.js';
+import { dateStr, dayNum, pick, shuffle, own } from './util.js';
 import { S, save, todayLog } from './store.js';
 import { buildQueue, chunkId, lessonWords } from './srs.js';
 import { weakItems } from './answers.js';
@@ -95,7 +95,9 @@ export const lessonKind = (n) => { const c = lessonContent(n); return c.mode ===
 /** 目前這一課的狀態。不同裝置同步後可以接續。 */
 export function lessonState() {
   const n = (S.lessonN || 0) + 1;
-  const st = S.lessonStep && S.lessonStep.n === n && S.lessonStep.v === STEP_VERSION ? S.lessonStep : null;
+  const p = S.lessonStep;
+  // 存下來的步驟要是這一課的、格式是現在的版本，而且每個步驟都認得（別的版本同步過來的可能有這一版沒有的步驟）
+  const st = p && p.n === n && p.v === STEP_VERSION && p.types.length > 0 && p.types.every((t) => own(STEP_INFO, t)) ? p : null;
   return { n, i: st ? st.i : 0, types: st ? st.types : lessonTypes(n), started: !!st && st.i > 0 };
 }
 
@@ -103,6 +105,12 @@ export function saveLessonStep(n, i, types) { S.lessonStep = { n, i, types, v: S
 
 /** 使用者在這一課要說的句子（B 的台詞） */
 export const myLines = (c) => { const b = c.lines.filter((l) => l[0] === 'B'); return b.length ? b : c.lines; };
+
+/** 組句用的句子：先用自己的台詞；都太長或太短時，用這一段裡長度適合的其他句子；還是沒有才用全部。 */
+export function buildLines(c) {
+  const fits = (l) => { const n = l[1].split(/\s+/).length; return n >= 3 && n <= 10; };
+  return [myLines(c), c.lines].map((list) => list.filter(fits)).find((list) => list.length) || c.lines;
+}
 
 /** 把今天學的句子加入複習卡（明天開始出現） */
 export function addChunkCards(c) {

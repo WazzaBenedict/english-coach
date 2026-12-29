@@ -129,7 +129,7 @@ export function speak(target, opt = {}) {
       for (const x of spans) { if (Number(x.dataset.i) <= ci) cur = x; else break; }
       if (cur) cur.classList.add('now');
     },
-    onend: () => { clear(); if (opt.onend) opt.onend(); },
+    onend: (done) => { clear(); if (opt.onend) opt.onend(done); },
   });
 }
 
@@ -224,7 +224,8 @@ export function playAll(button, items, opt = {}) {
       if (i >= items.length) { stop(); if (opt.ondone) opt.ondone(); return; }
       mark(i);
       if (items[i].box && items[i].box.scrollIntoView) items[i].box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      speak(items[i].en, { onend: () => setTimeout(() => step(i + 1), opt.gap || 450) });
+      // 被別的聲音插隊（例如點了句子裡的字來查）就整個停下來，不要在查字面板後面繼續唸
+      speak(items[i].en, { onend: (done) => { if (my !== token) return; if (!done) { stop(true); return; } setTimeout(() => step(i + 1), opt.gap || 450); } });
     };
     step(0);
   });

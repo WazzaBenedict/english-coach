@@ -344,4 +344,5 @@ Sue|/suː/|（女子名）
 Tom|/tɒm/|（男子名）|/tɑːm/
 Chen|/tʃen/|陳（姓）
 Lin|/lɪn/|林（姓）
+practice|/ˈpræktɪs/|練習（名詞。動詞在英式拼字寫成 practise）
 `;

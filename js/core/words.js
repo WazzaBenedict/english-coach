@@ -1,11 +1,12 @@
 // 單字庫：把單元單字、補充單字、主題字包、查字用小字典和自訂單字整理成同一種格式。
 // 內容一律用英式拼字與音標寫；口音設成美國時，在這裡換成美式。
-import { UNITS, PER_UNIT } from '../../data/course.js';
-import { EXTRA_WORDS } from '../../data/words-extra.js';
-import { PACKS } from '../../data/packs.js';
-import { GLOSSARY } from '../../data/glossary.js';
-import { PAIRS } from '../../data/sounds.js';
+import { UNITS, PER_UNIT } from '../../content/course.js';
+import { EXTRA_WORDS } from '../../content/words-extra.js';
+import { PACKS } from '../../content/packs.js';
+import { GLOSSARY } from '../../content/glossary.js';
+import { PAIRS } from '../../content/sounds.js';
 import { S } from './store.js';
+import { own } from './util.js';
 
 export const LEVELS = [['A1', '基礎'], ['A2', '初級'], ['B1', '中級'], ['IELTS', '學術'], ['MY', '自訂']];
 
@@ -26,8 +27,9 @@ export const US_SPELL = {
 };
 
 export const toUS = (text) => String(text || '').replace(/[A-Za-z]+/g, (m) => {
-  const r = US_SPELL[m.toLowerCase()];
-  if (!r) return m;
+  const k = m.toLowerCase();
+  if (!own(US_SPELL, k)) return m;
+  const r = US_SPELL[k];
   return m[0] === m[0].toUpperCase() ? r[0].toUpperCase() + r.slice(1) : r;
 });
 
@@ -132,7 +134,7 @@ export function stems(token) {
   const t = token.toLowerCase().replace(/[’‘]/g, "'").replace(/^[^\p{L}]+|[^\p{L}']+$/gu, '').replace(/^'+|'+$/g, '');
   const out = [t];
   const add = (x) => { if (x && x.length > 1 && !out.includes(x)) out.push(x); };
-  if (IRREGULAR[t]) add(IRREGULAR[t]);
+  if (own(IRREGULAR, t)) add(IRREGULAR[t]);
   const m = t.match(/^(.+?)(n't|'s|'m|'re|'ll|'ve|'d)$/);
   if (m) add(m[1]);
   if (t.endsWith('ies')) add(t.slice(0, -3) + 'y');

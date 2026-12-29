@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { dateStr, dayNum } from '../../js/core/util.js';
 import { S, replaceState } from '../../js/core/store.js';
 import * as course from '../../js/core/course.js';
-import { UNITS, PER_UNIT, BOOKS } from '../../data/course.js';
+import { UNITS, PER_UNIT, BOOKS } from '../../content/course.js';
 
 const fresh = (over = {}) => replaceState(Object.assign({ v: 4 }, over));
 
@@ -72,6 +72,35 @@ test('進行到一半的課可以接續；舊版留下的步驟不採用', () =>
   assert.equal(course.lessonState().i, 0);
   fresh({ lessonN: 4, lessonStep: { n: 3, i: 3, types: ['dialog'], v: course.STEP_VERSION } });
   assert.equal(course.lessonState().started, false, '別堂課的步驟不算');
+});
+
+test('存下來的步驟有這一版不認得的名稱時，這一課從頭開始，不會卡在打不開的步驟', () => {
+  fresh({ lessonN: 4, lessonStep: { n: 5, i: 1, types: ['dialog', 'hologram'], v: course.STEP_VERSION } });
+  const st = course.lessonState();
+  assert.equal(st.i, 0);
+  assert.ok(st.types.length > 0 && st.types.every((t) => course.STEP_INFO[t]));
+  fresh({ lessonN: 4, lessonStep: { n: 5, i: 0, types: [], v: course.STEP_VERSION } });
+  assert.ok(course.lessonState().types.length > 0, '空的步驟清單也不採用');
+  fresh({ lessonN: 4, lessonStep: { n: 5, i: 1, types: ['dialog', 'constructor'], v: course.STEP_VERSION } });
+  assert.equal(course.lessonState().i, 0, '名稱剛好是程式內建的字也不採用');
+  assert.ok(!course.lessonState().types.includes('constructor'));
+});
+
+test('組句只出長度適合的句子：自己的台詞都太長時，改用同一段裡適合的句子', () => {
+  const fits = (l) => { const n = l[1].split(/\s+/).length; return n >= 3 && n <= 10; };
+  let borrowed = 0;
+  for (let n = 1; n <= course.TOTAL_LESSONS; n++) {
+    const c = course.lessonContent(n);
+    if (!course.lessonTypes(n).includes('build')) continue;
+    const pool = course.buildLines(c);
+    assert.ok(pool.length > 0, `第 ${n} 課有句子可以組`);
+    assert.ok(pool.every(fits), `第 ${n} 課組句的句子長度都在 3 到 10 個字`);
+    if (!course.myLines(c).some(fits)) borrowed++;
+    else assert.ok(pool.every((l) => course.myLines(c).includes(l)), `第 ${n} 課優先用自己的台詞`);
+  }
+  assert.ok(borrowed > 0, '課程裡確實有要借用其他句子的課，這項檢查才有意義');
+  const long = 'one two three four five six seven eight nine ten eleven';
+  assert.deepEqual(course.buildLines({ lines: [['A', long, ''], ['B', long, '']] }).length, 2, '整段都沒有適合的句子時才用全部');
 });
 
 test('上完一般課：課數加一，B 的句子加入複習卡，明天到期', () => {

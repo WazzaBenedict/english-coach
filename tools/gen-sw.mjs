@@ -19,7 +19,7 @@ export function appFiles() {
   };
   walk('css', (n) => n.endsWith('.css'));
   walk('js', (n) => n.endsWith('.js'));
-  walk('data', (n) => n.endsWith('.js'));
+  walk('content', (n) => n.endsWith('.js'));
   walk('fonts', (n) => n.endsWith('.woff2'));
   walk('icons', (n) => /\.(svg|png)$/.test(n));
   return out.sort();

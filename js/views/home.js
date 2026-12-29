@@ -11,7 +11,7 @@ import { TOTAL_LESSONS, UNITS, lessonState, lessonContent, lessonMinutes, lesson
 import { TTS } from '../core/speech.js';
 import { isGB } from '../core/words.js';
 import { Sync } from '../core/sync.js';
-import { TIPS } from '../../data/plan.js';
+import { TIPS } from '../../content/plan.js';
 
 /** 每週在 App 以外要做的三件事（依據：延伸閱讀、字幕影片、對話練習的統合研究，以及學成者的共同經驗） */
 export const WEEKLY = [
@@ -32,14 +32,14 @@ const DAILY = [
 export function startView(ctx) {
   ctx.mode('focus');
   ctx.title('開始設定');
-  const s = S.settings;
-  const again = !!s.onboarded;
+  // 設定一律從 S.settings 讀寫，不另外存參考：同步合併後 S 會整個換掉
+  const again = !!S.settings.onboarded;
   let step = 0;
 
   const finish = (toLesson) => {
     TTS.stop();
-    s.onboarded = true;
-    if (!s.daily) s.daily = 60;
+    S.settings.onboarded = true;
+    if (!S.settings.daily) S.settings.daily = 60;
     saveSettings();
     device.seen = 4;
     saveDevice();
@@ -66,21 +66,21 @@ export function startView(ctx) {
     (sc) => {
       sc.head({ kicker: '開始設定 2 / 3', title: '每天要花多少時間？', hint: '選一個做得到的。固定時間、固定地點最容易養成習慣。休息一天不會中斷紀錄。' });
       const draw = () => sc.set(h('div.stack', { role: 'group', 'aria-label': '每天的學習時間' },
-        DAILY.map(([m, t, d]) => pick(t, d, (s.daily || 60) === m, () => { s.daily = m; saveSettings(); draw(); }))));
+        DAILY.map(([m, t, d]) => pick(t, d, (S.settings.daily || 60) === m, () => { S.settings.daily = m; saveSettings(); draw(); }))));
       draw();
-      sc.bar({ secondary: [{ label: '上一步', onclick: () => show(0) }], primary: { label: '下一步', onclick: () => { if (!s.daily) { s.daily = 60; saveSettings(); } show(2); } } });
+      sc.bar({ secondary: [{ label: '上一步', onclick: () => show(0) }], primary: { label: '下一步', onclick: () => { if (!S.settings.daily) { S.settings.daily = 60; saveSettings(); } show(2); } } });
     },
     (sc) => {
       sc.head({ kicker: '開始設定 3 / 3', title: '選一個你聽得最清楚的聲音', hint: '請先戴上耳機或助聽器。每個聲音都試聽，選最清楚的；低沉的聲音通常比較容易聽到 s 這類高頻音。之後可以在設定裡更改。' });
       const draw = () => {
         const sample = enText(TEST_SENTENCE, { cls: 'lg', tap: false });
         const list = TTS.list();
-        const rateOut = h('output', String(s.rate));
-        const rate = h('input', { type: 'range', min: '0.4', max: '1.2', step: '0.05', value: String(s.rate), 'aria-label': '語速',
-          oninput: (e) => { s.rate = Number(e.target.value); rateOut.textContent = String(s.rate); saveSettings(); },
+        const rateOut = h('output', String(S.settings.rate));
+        const rate = h('input', { type: 'range', min: '0.4', max: '1.2', step: '0.05', value: String(S.settings.rate), 'aria-label': '語速',
+          oninput: (e) => { S.settings.rate = Number(e.target.value); rateOut.textContent = String(S.settings.rate); saveSettings(); },
           onchange: () => speak(sample) });
         const voices = list.length
-          ? h('div.stack', { role: 'radiogroup', 'aria-label': '語音' }, list.map((v) => pick(v.name, v.localService ? '裝置內建，離線也能用' : '需要網路', v.name === TTS.voice()?.name, () => { s.voice = v.name; saveSettings(); draw(); speak(sample); }, 'radio')))
+          ? h('div.stack', { role: 'radiogroup', 'aria-label': '語音' }, list.map((v) => pick(v.name, v.localService ? '裝置內建，離線也能用' : '需要網路', v.name === TTS.voice()?.name, () => { device.voice = v.name; saveDevice(); draw(); speak(sample); }, 'radio')))
           : note(TTS.ok
             ? `這台裝置沒有找到${isGB() ? '英國' : '美國'}口音的語音，會由瀏覽器自動選擇。電腦建議用 Edge 或 Chrome；手機可到系統的「文字轉語音」設定下載 English (${isGB() ? 'United Kingdom' : 'United States'})。`
             : '這個瀏覽器不支援語音朗讀，請改用 Chrome、Edge 或 Safari。', { icon: 'info', tone: 'info' });

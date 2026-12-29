@@ -1,5 +1,5 @@
 // 自由練習：辨音、聽寫、數字聽力、會話場景、發音、文法、短文閱讀、救急句。
-import { h, add, icon } from '../ui/dom.js';
+import { h, add, icon, isEnter } from '../ui/dom.js';
 import { btn, linkBtn, back, card, pill, note, pageHead, item, list, sentence, sayText, legend, playAll } from '../ui/components.js';
 import { go } from '../ui/router.js';
 import { createStage } from '../ui/stage.js';
@@ -11,9 +11,9 @@ import { UNITS, BOOKS, PER_UNIT, numQuestion, unitProgress } from '../core/cours
 import { wordCount } from '../core/text.js';
 import { isWeak } from '../core/answers.js';
 import { pick, shuffle } from '../core/util.js';
-import { GRAMMAR } from '../../data/grammar.js';
-import { SOUNDS } from '../../data/sounds.js';
-import { PHASES, REPAIR, SHOW_CARDS } from '../../data/plan.js';
+import { GRAMMAR } from '../../content/grammar.js';
+import { SOUNDS } from '../../content/sounds.js';
+import { PHASES, REPAIR, SHOW_CARDS } from '../../content/plan.js';
 import { askPair, askNumber, askDictation, grammarStep, readingStep, bubble, micButton } from './steps.js';
 
 // ---------- 練習首頁 ----------
@@ -298,7 +298,7 @@ function showBig(text) {
 export function sosView(ctx) {
   const own = h('input', { type: 'text', lang: 'en', placeholder: '例如 Where is the toilet?', 'aria-label': '想給對方看的句子', autocomplete: 'off' });
   const showOwn = () => { if (own.value.trim()) showBig(own.value.trim()); else own.focus(); };
-  own.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); showOwn(); } });
+  own.addEventListener('keydown', (e) => { if (isEnter(e)) { e.preventDefault(); showOwn(); } });
   add(ctx.root,
     pageHead('聽不懂時的救急句', '聽不懂不是你的錯，會開口問才是會溝通。前三句最短，先練到不用想。'),
     h('section.card', REPAIR.map((r) => {

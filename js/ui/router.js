@@ -76,8 +76,14 @@ export function render(opt = {}) {
   first = false;
 }
 
-/** 目前的頁面在資料更新後可以安全重畫的話就重畫（不會打斷練習） */
-export function refreshIfLive() { if (currentDef && currentDef.live && !document.querySelector('dialog[open]')) render({ keepScroll: true }); }
+/**
+ * 目前的頁面在資料更新後可以安全重畫的話就重畫。
+ * 不重畫的情況：正在練習的頁面、開著面板、專注畫面（第一次開啟時首頁顯示的開始設定也是，重畫會跳回第一步）。
+ */
+export function refreshIfLive() {
+  if (!currentDef || !currentDef.live || document.body.dataset.mode === 'focus' || document.querySelector('dialog[open]')) return;
+  render({ keepScroll: true });
+}
 
 export function initRouter() {
   window.addEventListener('hashchange', () => render());

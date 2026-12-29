@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dateStr, dayNum } from '../../js/core/util.js';
 import { S, replaceState } from '../../js/core/store.js';
-import { gradeCard, nextIntervalLabel, freshPool, lessonWords, buildQueue, wordStats, chunkItems, cardStatus, dueCount } from '../../js/core/srs.js';
+import { gradeCard, nextIntervalLabel, freshPool, lessonWords, buildQueue, wordStats, chunkItems, cardStatus, dueCount, liveCards } from '../../js/core/srs.js';
 import { RAW_WORDS, unitWords } from '../../js/core/words.js';
-import { UNITS } from '../../data/course.js';
+import { UNITS } from '../../content/course.js';
 
 const fresh = (over = {}) => replaceState(Object.assign({ v: 4 }, over));
 
@@ -114,4 +114,18 @@ test('統計與卡片狀態', () => {
   assert.equal(cardStatus('meet').key, 'due');
   assert.equal(cardStatus('zzz').key, 'new');
   assert.equal(cardStatus('c:d1:1').label, '1 天後');
+});
+
+test('對不到單字或句子的卡片不算數：待複習的數字和實際排出來的卡片一致', () => {
+  const today = dayNum();
+  const due = { ivl: 3, ease: 2.5, reps: 2, due: today - 1, t: 5 };
+  fresh({
+    custom: [{ word: 'kettle', zh: '水壺', ex: '', t: 1 }],
+    cards: { name: due, 'my:kettle': due, 'c:d1:0': due, 'old-word': due, 'my:deleted': due, 'c:d99:0': due, 'c:d1:999': due },
+  });
+  assert.deepEqual(liveCards().map(([id]) => id).sort(), ['c:d1:0', 'my:kettle', 'name']);
+  assert.equal(dueCount(), 3);
+  assert.equal(buildQueue().due.length, 3, '排進複習的也是這 3 張');
+  const ws = wordStats();
+  assert.deepEqual([ws.learned, ws.chunks, ws.due], [2, 1, 3]);
 });

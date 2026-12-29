@@ -85,3 +85,9 @@ export function s(tag, attrs = {}, ...kids) {
   append(el, kids);
   return el;
 }
+
+/**
+ * 這次按鍵是不是「按 Enter 送出」。
+ * 用注音、倉頡這類輸入法選字時也會按 Enter，那是在確認選字，不是要送出，要排除。
+ */
+export const isEnter = (e) => e.key === 'Enter' && !e.isComposing && e.keyCode !== 229;

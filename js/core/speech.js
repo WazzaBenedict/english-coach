@@ -1,7 +1,7 @@
 // 語音：朗讀（speechSynthesis）、辨識（SpeechRecognition）、錄下自己的聲音（MediaRecorder）。
 // 這三個都是瀏覽器內建功能。辨識會由瀏覽器把聲音送到它自己的語音服務；錄音只留在記憶體，不會上傳。
 import { emit, notify } from './util.js';
-import { S } from './store.js';
+import { S, device } from './store.js';
 import { accentLang, accentRe } from './words.js';
 
 const W = typeof window === 'undefined' ? {} : window;
@@ -13,6 +13,7 @@ export const TTS = {
   ok: !!synth,
   speaking: false,
   turn: 0,
+  current: null,   // 正在唸的那一段的收尾函式
 
   init() {
     if (!synth) return;
@@ -27,24 +28,34 @@ export const TTS = {
   /** 只用符合目前口音的語音；裝置沒有這個口音的語音時回傳 null，交給瀏覽器依語言挑選 */
   voice() {
     const list = this.list();
-    return list.find((v) => v.name === S.settings.voice) || list.find((v) => v.localService) || list[0] || null;
+    return list.find((v) => v.name === device.voice) || list.find((v) => v.localService) || list[0] || null;
   },
 
   stop() {
     if (!synth) return;
     this.turn++;
     synth.cancel();
+    this.finish();
     if (this.speaking) { this.speaking = false; emit('speaking', false); }
+  },
+
+  /** 馬上替上一段聲音收尾。被取消的聲音，有些瀏覽器不會通知「結束了」，所以不等它。 */
+  finish() {
+    const end = this.current;
+    this.current = null;
+    if (end) end();
   },
 
   /**
    * 唸一段英文。
-   * opt: { rate 語速, voice 指定語音, onword(charIndex) 唸到第幾個字元, onend() 唸完或被中斷 }
+   * opt: { rate 語速, voice 指定語音, onword(charIndex) 唸到第幾個字元, onend(done) 唸完或被中斷 }
+   * done 為 true 表示整段唸完；false 表示中途被停掉或被另一段聲音插隊。
    */
   speak(text, opt = {}) {
-    if (!synth) { notify('這個瀏覽器不支援語音朗讀，請改用 Chrome、Edge 或 Safari'); if (opt.onend) opt.onend(); return; }
+    if (!synth) { notify('這個瀏覽器不支援語音朗讀，請改用 Chrome、Edge 或 Safari'); if (opt.onend) opt.onend(false); return; }
     synth.cancel();
     const my = ++this.turn;
+    this.finish();
     const u = new SpeechSynthesisUtterance(text);
     const v = opt.voice || this.voice();
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = accentLang();
@@ -54,12 +65,15 @@ export const TTS = {
     const end = () => {
       if (ended) return;
       ended = true;
-      if (my === this.turn) { this.speaking = false; emit('speaking', false); }
-      if (opt.onend) opt.onend();
+      if (this.current === end) this.current = null;
+      const done = my === this.turn;
+      if (done) { this.speaking = false; emit('speaking', false); }
+      if (opt.onend) opt.onend(done);
     };
     if (opt.onword) u.onboundary = (e) => { if (!e.name || e.name === 'word') opt.onword(e.charIndex); };
     u.onend = end;
     u.onerror = end;
+    this.current = end;
     this.speaking = true;
     emit('speaking', true);
     synth.speak(u);

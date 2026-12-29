@@ -30,6 +30,12 @@ export const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 export const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 
+/**
+ * 表裡真的有這一項。用使用者打的字當索引時要用它：
+ * 字可能剛好是物件內建的名稱（例如 constructor），直接寫 obj[key] 會查到不相干的東西。
+ */
+export const own = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+
 export const fmtTime = (s) => `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
 
 /** 把分鐘數寫成「1 小時 20 分」 */
