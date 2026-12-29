@@ -1,0 +1,31 @@
+# 每次推送和 Pull Request 都跑一次完整檢查：程式碼檢查、單元測試與內容檢查、瀏覽器測試。
+# 和在自己電腦上執行 npm run check 是同一套。
+name: check
+
+on:
+  push:
+    branches: [main, v4]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run lint
+      - run: npm test
+      - run: npm run e2e
