@@ -21,7 +21,7 @@ export default {
   ],
   gist: { q: '他們約好做什麼？', opts: ['一起吃午餐', '一起看電影', '一起上課'], a: 0 },
   words: `
-Saturday|n.|/ˈsætədeɪ/|星期六|Are you free this Saturday?|你這個星期六有空嗎？
+Saturday|n.|/ˈsætədeɪ/|星期六|Are you free this Saturday?|你這個星期六有空嗎？|/ˈsætərdeɪ/
 together|adv.|/təˈɡeðə/|一起|Let's have lunch together.|我們一起吃午餐吧。|/təˈɡeðər/
 tomorrow|n./adv.|/təˈmɒrəʊ/|明天|I will call you tomorrow.|我明天打給你。|/təˈmɑːroʊ/
 morning|n.|/ˈmɔːnɪŋ/|早上|Good morning!|早安！|/ˈmɔːrnɪŋ/

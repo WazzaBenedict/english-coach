@@ -29,7 +29,7 @@ yet|adv.|/jet/|還（沒）|I haven't finished yet.|我還沒做完。
 just|adv.|/dʒʌst/|剛剛；只是|I've just arrived.|我剛到。
 month|n.|/mʌnθ/|月|I've studied for six months.|我學了六個月。
 abroad|adv.|/əˈbrɔːd/|在國外|I've never been abroad.|我從來沒出過國。
-café|n.|/ˈkæfeɪ/|咖啡館|Let's meet at the café.|我們在咖啡館見面吧。
+café|n.|/ˈkæfeɪ/|咖啡館|Let's meet at the café.|我們在咖啡館見面吧。|/kæˈfeɪ/
 how long|phr.|/ˌhaʊ ˈlɒŋ/|多久|How long have you lived here?|你住在這裡多久了？|/ˌhaʊ ˈlɔːŋ/
 have been to|phr.|/həv ˈbiːn tə/|去過|I've been to Japan.|我去過日本。
 so many|phr.|/ˌsəʊ ˈmeni/|這麼多|There are so many people.|人好多。|/ˌsoʊ ˈmeni/

@@ -23,13 +23,20 @@ export function loadState() {
   const st = storage();
   let saved;
   let text = null;
-  try { text = st ? st.getItem(KEY) : null; saved = JSON.parse(text || '{}') || {}; } catch { saved = {}; }
-  if (text && typeof saved === 'object' && (saved.v || 3) < VERSION) {
+  let readable = true;
+  try { text = st ? st.getItem(KEY) : null; saved = JSON.parse(text || '{}') || {}; } catch { saved = {}; readable = false; }
+  const older = !!text && typeof saved === 'object' && (saved.v || 3) < VERSION;
+  if (older) {
     try { if (!st.getItem(BACKUP_KEY)) st.setItem(BACKUP_KEY, text); } catch { /* 備份放不下就略過 */ }
   }
   lastText = text;
   try { epoch = (st && st.getItem(EPOCH_KEY)) || ''; } catch { epoch = ''; }
-  return normalize(migrate(saved));
+  const state = normalize(migrate(saved));
+  // 舊版的進度升級後馬上存成新格式（升級前的原樣已經另外備份）。讀不出來的內容不動它，等真的有新進度才覆寫。
+  if (older && readable && !Array.isArray(saved)) {
+    try { const next = JSON.stringify(state); st.setItem(KEY, next); lastText = next; } catch { /* 存不進去就等下一次存檔 */ }
+  }
+  return state;
 }
 
 /** 目前的進度。會被整個換掉（同步合併、匯入、清除、另一個視窗存檔），所以一律用 S.xxx 讀，不要另外存參考。 */
@@ -79,7 +86,7 @@ export function saveSettings() { S.settingsT = Date.now(); save(); }
 /** 整份換掉之前先做：清掉儲存空間裡的舊進度，並讓這台裝置的其他視窗知道手上的那份作廢了 */
 function wipe() {
   const st = storage();
-  epoch = String(Date.now());
+  epoch = Date.now() + '-' + Math.random().toString(36).slice(2, 8);   // 加亂數：同一毫秒內換兩次也分得出來
   lastText = null;
   try { if (st) { st.removeItem(KEY); st.setItem(EPOCH_KEY, epoch); } } catch { /* 忽略 */ }
 }

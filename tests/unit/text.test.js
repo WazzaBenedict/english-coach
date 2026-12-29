@@ -126,7 +126,9 @@ test('一個片段裡有兩個字（five-minute、half-past）：漏掉後面的
   assert.equal(diffWords('The Wi-Fi password is on a card.', 'the wi fi password is on a card').score, 100, '分開打也算對');
   assert.equal(diffWords('The Wi-Fi password is on a card.', 'the wifi password is on a card').score, 100, '連在一起打也算對');
   assert.equal(diffWords('The Wi-Fi password is on a card.', 'the wife password is on a card').parts.find((p) => p.text === 'Wi-Fi').ok, false);
-  assert.deepEqual(diffWords('It is a five-minute walk.', 'it is a five minit walk').parts.find((p) => p.text === 'five-minute').hits, [true, false]);
+  const half = diffWords('It is a five-minute walk.', 'it is a five minit walk').parts.find((p) => p.text === 'five-minute');
+  assert.deepEqual(half.hits, [true, false]);
+  assert.equal(half.ok, false, '只對一半不算對');
 });
 
 test('打的字剛好是程式內建的名稱（constructor）也不會出錯', () => {

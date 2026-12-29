@@ -91,3 +91,34 @@ test('朗讀的聲音跟著裝置：第一次沿用以前存在進度裡的選�
   assert.equal(JSON.parse(mem.get('english-coach-device')).voice, 'Daniel', '存在裝置偏好裡，不跟著同步');
   assert.equal(c.defaults().settings.voice, undefined, '新的進度不再有這個設定');
 });
+
+test('第三版的進度：開啟時升級成新格式並馬上存好，升級前的原樣另外留一份', async () => {
+  mem.clear();
+  const v3 = JSON.stringify({ lessonN: 30, start: '2026-11-11', settings: { rate: 0.7, onboarded: true }, cards: { practice: card(5), name: card(6) }, custom: [{ word: 'deadline', zh: '截止日', ex: '', t: 3 }] });
+  mem.set(KEY, v3);
+  const c = await import('../../js/core/store.js?window=v3');
+  assert.equal(c.S.lessonN, 30);
+  assert.equal(stored().v, 4, '儲存空間裡已經是新格式');
+  assert.equal(stored().lessonN, 30);
+  assert.ok(stored().cards.practise && !stored().cards.practice, '拼法不同的單字卡接到新的字');
+  assert.equal(stored().settings.rate, 0.7);
+  assert.equal(mem.get('english-coach-backup'), v3, '備份和升級前一模一樣');
+  // 再開一次：已經是新格式，不會再動備份
+  mem.set('english-coach-backup', 'KEEP');
+  await import('../../js/core/store.js?window=v3again');
+  assert.equal(mem.get('english-coach-backup'), 'KEEP');
+});
+
+test('讀不出來的進度：照樣開得起來，原本的內容先留著不覆寫', async () => {
+  mem.clear();
+  mem.set(KEY, '{"lessonN": 12, "cards": {');
+  const c = await import('../../js/core/store.js?window=broken');
+  assert.equal(c.S.lessonN, 0);
+  assert.equal(mem.get(KEY), '{"lessonN": 12, "cards": {', '還沒有新進度之前不動它');
+  assert.equal(mem.get('english-coach-backup'), '{"lessonN": 12, "cards": {', '並且另外留了一份');
+  mem.clear();
+  mem.set(KEY, '[1,2,3]');
+  const d = await import('../../js/core/store.js?window=array');
+  assert.equal(d.S.lessonN, 0);
+  assert.equal(mem.get(KEY), '[1,2,3]');
+});
