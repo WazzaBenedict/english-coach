@@ -19,6 +19,7 @@ export function gradeCard(id, g) {
   const c = S.cards[id] || { ivl: 0, ease: 2.5, reps: 0, due: today };
   if (g === 0) {
     c.ivl = 0; c.reps = 0; c.ease = Math.max(1.3, c.ease - 0.2); c.due = today;
+    c.lapses = (c.lapses || 0) + 1; // 忘記的次數，學習報告用
   } else {
     c.ivl = nextInterval(c, g);
     if (g === 1) c.ease = Math.max(1.3, c.ease - 0.15);

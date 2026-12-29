@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.github.com https://gist.githubusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>English Coach</title>
+<meta name="description" content="每天一堂課的英文學習 App。為聽力較弱的學習者設計：所有聲音都有文字，容易聽不見的字尾會標出來。">
+<meta name="theme-color" content="#f4f6fb">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="English Coach">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/views.css">
+<script src="js/theme.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#app" id="skip">跳到主要內容</a>
+<div id="shell">
+  <aside id="side">
+    <a class="brand" href="#/"><img src="icons/icon.svg" alt="" width="30" height="30"><span>English Coach</span></a>
+    <nav id="nav" aria-label="主要導覽"></nav>
+    <div id="side-foot"></div>
+  </aside>
+  <header id="appbar">
+    <a class="brand" href="#/"><img src="icons/icon.svg" alt="" width="30" height="30"><span>English Coach</span></a>
+    <div class="appbar-actions" id="appbar-actions"></div>
+  </header>
+  <main id="app" tabindex="-1">
+    <noscript><div class="card">這個 App 需要開啟 JavaScript 才能使用。</div></noscript>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

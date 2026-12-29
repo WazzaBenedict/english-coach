@@ -6,8 +6,8 @@
   "description": "為聽力較弱的學習者設計的英文學習 App。純靜態網頁，不需要打包。",
   "scripts": {
     "serve": "node tools/serve.mjs",
-    "test": "node --test tests/unit/",
-    "e2e": "node tests/e2e/run.mjs",
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "e2e": "node --test --test-concurrency=1 \"tests/e2e/*.test.mjs\"",
     "lint": "eslint .",
     "build:sw": "node tools/gen-sw.mjs",
     "build:icons": "node tools/gen-icons.mjs",

@@ -25,14 +25,22 @@ for (const name of [...new Set(NAMES)].sort()) {
   const file = path.join(dir, name + '.svg');
   if (!fs.existsSync(file)) { missing.push(name); continue; }
   const svg = fs.readFileSync(file, 'utf8');
-  out[name] = svg.replace(/<!--[\s\S]*?-->/g, '').replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/\s*\n\s*/g, '').trim();
+  const inner = svg.replace(/<!--[\s\S]*?-->/g, '').replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/\s*\n\s*/g, '').trim();
+  // 轉成 [標籤, 屬性] 的清單。畫面用 createElementNS 建立，不需要 innerHTML。
+  const shapes = [];
+  const rest = inner.replace(/<([a-z]+)((?:\s+[a-zA-Z][\w-]*="[^"]*")*)\s*\/>/g, (_, tag, attrs) => {
+    shapes.push([tag, Object.fromEntries([...attrs.matchAll(/([a-zA-Z][\w-]*)="([^"]*)"/g)].map((m) => [m[1], m[2]]))]);
+    return '';
+  });
+  if (rest.trim() || !shapes.length) { console.error(`看不懂圖示 ${name} 的內容：${rest}`); process.exit(1); }
+  out[name] = shapes;
 }
 if (missing.length) { console.error('找不到這些圖示：' + missing.join(', ')); process.exit(1); }
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const body = Object.entries(out).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`).join('\n');
 fs.writeFileSync(path.join(root, 'js/ui/icons.js'), `// 這個檔案由 tools/gen-icons.mjs 產生，請不要手動修改。
-// 圖示來自 Lucide（https://lucide.dev），ISC 授權。每個值是 24x24 SVG 的內容。
+// 圖示來自 Lucide（https://lucide.dev），ISC 授權。每個值是 24x24 SVG 裡的形狀：[標籤, 屬性] 的清單。
 export const ICONS = {
 ${body}
 };

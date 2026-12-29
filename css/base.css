@@ -1,0 +1,124 @@
+/* 基礎：重設、字體排版、整體版面（頂列、分頁、桌面版側欄、上課時的專注模式）。 */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--appbar-h) + 12px); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 1rem/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+h1 { font-size: 1.55rem; line-height: 1.3; font-weight: 750; letter-spacing: -0.01em; }
+h2 { font-size: 1.15rem; line-height: 1.35; font-weight: 700; }
+h3 { font-size: 1rem; line-height: 1.4; font-weight: 700; }
+ul, ol { padding-left: 1.3em; }
+li + li { margin-top: 0.35em; }
+a { color: var(--brand); text-underline-offset: 0.2em; }
+img, svg { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
+::selection { background: var(--brand-soft); }
+
+.muted { color: var(--ink-3); }
+.small { font-size: 0.875rem; line-height: 1.5; }
+.zh { color: var(--ink-2); }
+.ipa { font-family: var(--font-ipa); color: var(--ink-2); font-weight: 400; }
+.center { text-align: center; }
+.grow { flex: 1; min-width: 0; }
+.nowrap { white-space: nowrap; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.stack.lg { gap: 20px; }
+.stack.sm { gap: 6px; }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.row.between { justify-content: space-between; }
+.row.centered { justify-content: center; }
+.row.nowrap { flex-wrap: nowrap; }
+.icon { width: 1.25em; height: 1.25em; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--brand); color: var(--on-brand); padding: 10px 14px; border-radius: var(--r-sm); }
+.skip-link:focus { top: 12px; }
+
+/* ---------- 版面：手機 ---------- */
+#shell { min-height: 100dvh; }
+#appbar {
+  position: sticky; top: 0; z-index: 20;
+  height: var(--appbar-h); padding: 0 8px 0 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s;
+}
+#appbar.scrolled { border-bottom-color: var(--line); }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 750; font-size: 1.05rem; letter-spacing: -0.01em; }
+.brand img { width: 30px; height: 30px; border-radius: 8px; }
+.brand small { font-weight: 500; color: var(--ink-3); font-size: 0.8rem; }
+.appbar-actions { display: flex; align-items: center; gap: 2px; }
+
+#app {
+  width: 100%; max-width: var(--page-w); margin: 0 auto;
+  padding: 8px 16px calc(var(--tabs-h) + 28px + env(safe-area-inset-bottom));
+}
+#app > .view { display: flex; flex-direction: column; gap: 16px; animation: view-in 0.24s var(--ease); }
+@keyframes view-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+#side .brand, #side-foot { display: none; }
+#nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  height: calc(var(--tabs-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+  background: var(--surface); border-top: 1px solid var(--line);
+}
+#nav a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  color: var(--ink-3); text-decoration: none; font-size: 0.72rem; font-weight: 600; line-height: 1.2;
+  position: relative;
+}
+#nav a .icon { width: 24px; height: 24px; }
+#nav a .tab-ico { display: grid; place-items: center; width: 56px; height: 30px; border-radius: 15px; transition: background 0.2s, color 0.2s; position: relative; }
+#nav a[aria-current="page"] { color: var(--brand-ink); }
+#nav a[aria-current="page"] .tab-ico { background: var(--brand-soft); }
+#nav .badge { position: absolute; top: -3px; right: 4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--bad); color: #fff; font-size: 0.68rem; font-weight: 700; display: grid; place-items: center; }
+:root[data-theme="dark"] #nav .badge { color: #0c111d; }
+
+/* ---------- 版面：桌面（左側導覽） ---------- */
+@media (min-width: 900px) {
+  #shell { display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); }
+  #side {
+    position: sticky; top: 0; height: 100dvh; padding: 20px 14px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 20px;
+    background: var(--surface); border-right: 1px solid var(--line);
+  }
+  #side .brand { display: inline-flex; padding: 0 8px; }
+  #appbar { display: none; }
+  #nav { position: static; display: flex; flex-direction: column; gap: 4px; height: auto; padding: 0; border: 0; background: none; }
+  #nav a { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 10px 12px; border-radius: var(--r-md); font-size: 0.98rem; }
+  #nav a .tab-ico { width: auto; height: auto; background: none !important; }
+  #nav a:hover { background: var(--surface-2); color: var(--ink); }
+  #nav a[aria-current="page"] { background: var(--brand-soft); }
+  #nav .badge { position: static; margin-left: auto; }
+  #side-foot { display: flex; flex-direction: column; gap: 4px; margin-top: auto; }
+  #app { padding: 32px 32px 64px; }
+  html { scroll-padding-top: 24px; }
+}
+
+/* ---------- 專注模式：上課和練習時隱藏導覽 ---------- */
+body[data-mode="focus"] #side, body[data-mode="focus"] #appbar { display: none; }
+body[data-mode="focus"] #shell { display: block; }
+body[data-mode="focus"] #app { padding: 0; max-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  #side, #appbar, .stage-bar, #toast { display: none !important; }
+}

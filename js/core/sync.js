@@ -21,11 +21,12 @@ export function dropBefore(x, r) {
     custom: (x.custom || []).filter((c) => (c.t || 0) > r),
     essays: keep(x.essays, ([k]) => ((x.essayT || {})[k] || 0) > r),
     pairs: keep(x.pairs, ([, p]) => (p.t || 0) > r),
-    log: {}, grammar: {}, dialogs: {}, cando: {}, lessonN: 0, lessonDate: '', lessonStep: null,
+    answers: keep(x.answers, ([, a]) => (a.t || 0) > r),
+    log: {}, grammar: {}, dialogs: {}, cando: {}, misses: {}, steps: {}, lessonN: 0, lessonDate: '', lessonStep: null,
   });
 }
 
-const KNOWN = new Set(['v', 'start', 'settings', 'cards', 'custom', 'log', 'grammar', 'dialogs', 'essays', 'cando', 'pairs', 'lessonN',
+const KNOWN = new Set(['v', 'start', 'settings', 'cards', 'custom', 'log', 'grammar', 'dialogs', 'essays', 'cando', 'pairs', 'answers', 'misses', 'steps', 'lessonN',
   'lessonDate', 'lessonStep', 'week', 'essayT', 'removed', 'settingsT', 'updatedAt', 'resetAt']);
 
 /** 合併本機進度 a 和另一份進度 b，回傳新的物件，不會改到 a 和 b */
@@ -35,7 +36,7 @@ export function mergeStates(a, b) {
   const r = Math.max(a.resetAt || 0, b.resetAt || 0);
   if (r) { a = dropBefore(a, r); b = dropBefore(b, r); }
   const m = JSON.parse(JSON.stringify(a));
-  for (const k of ['cards', 'log', 'grammar', 'dialogs', 'essays', 'cando', 'pairs', 'essayT', 'removed']) if (!m[k]) m[k] = {};
+  for (const k of ['cards', 'log', 'grammar', 'dialogs', 'essays', 'cando', 'pairs', 'answers', 'misses', 'steps', 'essayT', 'removed']) if (!m[k]) m[k] = {};
   const newer = (x, y) => (x || 0) >= (y || 0);
 
   // 設定與開始日
@@ -78,6 +79,18 @@ export function mergeStates(a, b) {
   for (const [k, pb] of Object.entries(b.pairs || {})) {
     const pa = m.pairs[k];
     if (!pa || (pb.n || 0) > (pa.n || 0) || ((pb.n || 0) === (pa.n || 0) && (pb.t || 0) > (pa.t || 0))) m.pairs[k] = pb;
+  }
+
+  // 作答紀錄：和辨音一樣，取作答次數多的那一份
+  for (const [k, ab] of Object.entries(b.answers || {})) {
+    const aa = m.answers[k];
+    if (!aa || (ab.n || 0) > (aa.n || 0) || ((ab.n || 0) === (aa.n || 0) && (ab.t || 0) > (aa.t || 0))) m.answers[k] = ab;
+  }
+  // 聽寫漏字與步驟統計：每一項取較大的數字
+  for (const [w, n] of Object.entries(b.misses || {})) m.misses[w] = Math.max(m.misses[w] || 0, n);
+  for (const [k, sb] of Object.entries(b.steps || {})) {
+    const sa = m.steps[k] || {};
+    m.steps[k] = { n: Math.max(sa.n || 0, sb.n || 0), skip: Math.max(sa.skip || 0, sb.skip || 0), sec: Math.max(sa.sec || 0, sb.sec || 0) };
   }
 
   // 每週練習：取較新的一週，同一週就合併
@@ -194,7 +207,7 @@ export const Sync = {
   },
 
   /** 幾秒後同步。連續儲存時只會送一次。 */
-  soon() { if (!this.on) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), 4000); },
+  soon() { if (!this.on) return; clearTimeout(this.timer); this.timer = setTimeout(() => { this.timer = null; this.run(); }, 4000); },
 
   /** 有還沒送出的變更就馬上送（切到背景時用） */
   flush() { if (this.on && this.timer) { clearTimeout(this.timer); this.timer = null; this.run(); } },

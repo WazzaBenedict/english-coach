@@ -1,0 +1,118 @@
+/* 設計變數：顏色、字體、間距、圓角、陰影。淺色與深色各一組。
+   文字與底色的對比由 tests/unit/contrast.test.js 檢查，改顏色後請跑 npm test。 */
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("../fonts/atkinson-hyperlegible-next-latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+20-7E, U+A0-AC, U+AE-B4, U+B6-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+
+:root {
+  color-scheme: light;
+
+  /* 底色與表面 */
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --surface-2: #eef1f8;
+  --surface-3: #e2e7f2;
+  --line: #dde2ed;
+  --line-strong: #7f8aa3;
+
+  /* 文字 */
+  --ink: #121a2b;
+  --ink-2: #414c66;
+  --ink-3: #5b6680;
+
+  /* 主色 */
+  --brand: #2550e0;
+  --brand-strong: #1b3cb3;
+  --brand-soft: #e7ecff;
+  --brand-ink: #1b3cb3;
+  --on-brand: #ffffff;
+
+  /* 強調色（連續天數、提示） */
+  --accent: #f2a01f;
+  --accent-soft: #fff2d6;
+  --accent-ink: #6f4300;
+
+  /* 對與錯 */
+  --ok: #0b7a47;
+  --ok-soft: #dff5e8;
+  --ok-ink: #075a34;
+  --bad: #c2312a;
+  --bad-soft: #fde8e6;
+  --bad-ink: #93201a;
+
+  /* 朗讀中的字、聽不見的字尾 */
+  --hl: #ffe07a;
+  --hl-ink: #121a2b;
+  --end: #d95f0a;
+
+  --shadow-1: 0 1px 2px rgb(18 26 43 / 0.05), 0 2px 10px rgb(18 26 43 / 0.05);
+  --shadow-2: 0 10px 34px rgb(18 26 43 / 0.16);
+  --hero-a: #2550e0;
+  --hero-b: #5b3fd6;
+
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+
+  --font: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Noto Sans CJK TC", sans-serif;
+  --font-ipa: "Segoe UI", "Helvetica Neue", "Noto Sans", "DejaVu Sans", Arial, sans-serif;
+
+  --appbar-h: 56px;
+  --tabs-h: 62px;
+  --side-w: 232px;
+  --page-w: 720px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0c111d;
+  --surface: #151c2c;
+  --surface-2: #1d263a;
+  --surface-3: #28334b;
+  --line: #28324a;
+  --line-strong: #6a7794;
+
+  --ink: #eef1f8;
+  --ink-2: #c0c9da;
+  --ink-3: #9aa6bd;
+
+  --brand: #8ea8ff;
+  --brand-strong: #adc0ff;
+  --brand-soft: #1f2a55;
+  --brand-ink: #c3d0ff;
+  --on-brand: #0c111d;
+
+  --accent: #f5b849;
+  --accent-soft: #3a2c0d;
+  --accent-ink: #ffd98a;
+
+  --ok: #4fd69a;
+  --ok-soft: #10301f;
+  --ok-ink: #8eecc0;
+  --bad: #ff8e85;
+  --bad-soft: #3e1917;
+  --bad-ink: #ffb4ad;
+
+  --hl: #7a5b00;
+  --hl-ink: #ffffff;
+  --end: #ff9d4d;
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 10px rgb(0 0 0 / 0.25);
+  --shadow-2: 0 10px 34px rgb(0 0 0 / 0.55);
+  --hero-a: #2a4fd0;
+  --hero-b: #5a3fc4;
+}
+
+/* 字體大小：設定裡可以選標準、大、特大 */
+:root { font-size: 106.25%; }
+:root[data-scale="1"] { font-size: 118.75%; }
+:root[data-scale="2"] { font-size: 131.25%; }

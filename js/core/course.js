@@ -5,12 +5,13 @@ import { IELTS } from '../../data/ielts.js';
 import { dateStr, dayNum, pick, shuffle } from './util.js';
 import { S, save, todayLog } from './store.js';
 import { buildQueue, chunkId, lessonWords } from './srs.js';
+import { weakItems } from './answers.js';
 
 export { UNITS, PER_UNIT, BOOKS };
 
 /** 步驟代號 -> [名稱, 預估分鐘] */
 export const STEP_INFO = {
-  review: ['複習', 3], dialog: ['今日會話', 4], fresh: ['新單字', 5], shadow: ['跟讀', 5], build: ['組句', 3],
+  review: ['複習', 3], weak: ['弱點加強', 2], dialog: ['今日會話', 4], fresh: ['新單字', 5], shadow: ['跟讀', 5], build: ['組句', 3],
   dict: ['聽寫', 2], pairs: ['辨音', 2], nums: ['數字聽力', 2], recall: ['看中文說英文', 3], sub: ['替換練習', 4], roleplay: ['角色扮演', 5],
   grammar: ['文法', 5], reading: ['短文閱讀', 4], cando: ['我可以', 1], ielts: ['IELTS 問答', 3],
 };
@@ -63,6 +64,8 @@ export function lessonTypes(n) {
   const c = lessonContent(n);
   const t = [];
   if (buildQueue().due.length) t.push('review');
+  // 之前答錯的題目排回來再做一次（整合課本身已經很長，不加）
+  if (c.mode !== 'integrate' && weakItems(1).length) t.push('weak');
   if (c.mode === 'learn') {
     t.push('dialog');
     if (lessonWords(n).length) t.push('fresh');

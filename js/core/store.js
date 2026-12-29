@@ -25,6 +25,9 @@ export function defaults() {
     essays: {},     // 題目索引 -> 文字
     cando: {},      // 場景代號 -> 自評 1 到 3
     pairs: {},      // 辨音題代號 -> { n 作答次數, ok 答對次數, t 最後作答時間 }
+    answers: {},    // 題目代號 -> { n 作答次數, bad 答錯次數, run 連續答對次數, t 最後作答時間 }（見 core/answers.js）
+    misses: {},     // 聽寫時漏掉或寫錯的字 -> 次數
+    steps: {},      // 步驟代號 -> { n 做完次數, skip 跳過次數, sec 花的秒數 }
     lessonN: 0,     // 已完成的課數
     lessonDate: '', // 最後完成課程的日期
     lessonStep: null, // 進行中的課：{ n, i, types, v }
@@ -57,7 +60,7 @@ export function migrate(raw) {
   return s;
 }
 
-const OBJECT_FIELDS = ['cards', 'log', 'grammar', 'dialogs', 'essays', 'cando', 'pairs', 'essayT', 'removed'];
+const OBJECT_FIELDS = ['cards', 'log', 'grammar', 'dialogs', 'essays', 'cando', 'pairs', 'answers', 'misses', 'steps', 'essayT', 'removed'];
 
 /** 補齊缺少的欄位，修掉型別不對的欄位 */
 export function normalize(saved) {
@@ -73,7 +76,7 @@ export function normalize(saved) {
 
 export function loadState() {
   const st = storage();
-  let saved = {};
+  let saved;
   let text = null;
   try { text = st ? st.getItem(KEY) : null; saved = JSON.parse(text || '{}') || {}; } catch { saved = {}; }
   if (text && typeof saved === 'object' && (saved.v || 3) < VERSION) {
