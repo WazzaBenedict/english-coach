@@ -42,15 +42,18 @@ export function logDictation(key, target, typed) {
   const ends = S.answers['x:endings'] || { n: 0, bad: 0, run: 0 };
   for (const p of parts) {
     if (p.ok === null) continue;
-    const word = normWords(p.text)[0];
-    if (!word) continue;
+    const words = normWords(p.text);
+    if (!words.length) continue;
     const { head, end } = splitEnd(p.text);
     if (end) {
       ends.n++;
       // 字尾算漏掉：整個字沒寫對，但寫了沒有字尾的那個字（例如 works 寫成 work）
       if (!p.ok && typedWords.has(normWords(head)[0])) ends.bad++;
     }
-    if (!p.ok) S.misses[word] = (own(S.misses, word) ? S.misses[word] : 0) + 1;
+    if (p.ok) continue;
+    // 連字號的字（five-minute）只記真的漏掉的那一半
+    const missed = words.length > 1 && words.length === p.hits.length ? words.filter((w, i) => !p.hits[i]) : words.slice(0, 1);
+    for (const word of missed) S.misses[word] = (own(S.misses, word) ? S.misses[word] : 0) + 1;
   }
   ends.t = Date.now();
   S.answers['x:endings'] = ends;

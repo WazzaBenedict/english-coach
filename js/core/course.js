@@ -6,6 +6,7 @@ import { dateStr, dayNum, pick, shuffle, own } from './util.js';
 import { S, save, todayLog } from './store.js';
 import { buildQueue, chunkId, lessonWords } from './srs.js';
 import { weakItems } from './answers.js';
+import { numberWords, ordinalWords } from './text.js';
 
 export { UNITS, PER_UNIT, BOOKS };
 
@@ -161,18 +162,15 @@ ${unit.lines.map((l) => `${l[0]}: ${l[1]}`).join('\n')}
 Rules: You are A and I am B. Change the details so it is a new conversation. Say one short, simple sentence at a time, then wait for me. Always show your words as text too. If I make a mistake, reply naturally first, then show the correct sentence on one line. After about eight turns, tell me two things I did well and one thing to practise. Use Traditional Chinese only if I ask for help.`;
 
 // ---------- 數字聽力題：十幾與幾十、價錢、時間、日期 ----------
-const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
-const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
-const ORD = { 13: 'thirteenth', 14: 'fourteenth', 15: 'fifteenth', 16: 'sixteenth', 17: 'seventeenth', 18: 'eighteenth', 19: 'nineteenth', 30: 'thirtieth' };
-
-export const numWord = (n) => (n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : ''));
+/** 數字的英文寫法：31 -> thirty-one */
+export const numWord = (n) => numberWords(n).replace(/ /g, '-');
 
 /** 隨機出一題。回傳 { say 要唸的英文, answer 正確選項, opts 選項, tip 答題後的提示 } */
 export function numQuestion(kind = pick(['teen', 'price', 'time', 'date'])) {
   const teen = pick([13, 14, 15, 16, 17, 18, 19]);
   const ty = (teen - 10) * 10;
   const useTeen = Math.random() < 0.5;
-  const teenTip = `-teen 的重音在後面，尾巴有 n；-ty 的重音在前面。聽不清楚就問：One ${ONES[teen - 10]}, or ${ONES[teen - 10]} zero?`;
+  const teenTip = `-teen 的重音在後面，尾巴有 n；-ty 的重音在前面。聽不清楚就問：One ${numberWords(teen - 10)}, or ${numberWords(teen - 10)} zero?`;
   if (kind === 'teen') {
     const n = useTeen ? teen : ty;
     return { kind, say: numWord(n), answer: String(n), opts: [String(teen), String(ty)], tip: teenTip };
@@ -186,7 +184,7 @@ export function numQuestion(kind = pick(['teen', 'price', 'time', 'date'])) {
   if (kind === 'time') {
     const h = pick([2, 3, 4, 5, 6, 7, 8, 9, 10]);
     const form = pick(['half', 'qp', 'qt', 'tt']);
-    const T = { half: [`half past ${ONES[h]}`, `${h}:30`], qp: [`quarter past ${ONES[h]}`, `${h}:15`], qt: [`quarter to ${ONES[h]}`, `${h - 1}:45`], tt: [`ten to ${ONES[h]}`, `${h - 1}:50`] }[form];
+    const T = { half: [`half past ${numberWords(h)}`, `${h}:30`], qp: [`quarter past ${numberWords(h)}`, `${h}:15`], qt: [`quarter to ${numberWords(h)}`, `${h - 1}:45`], tt: [`ten to ${numberWords(h)}`, `${h - 1}:50`] }[form];
     const wrong = { half: [`${h - 1}:30`, `${h}:15`], qp: [`${h - 1}:45`, `${h}:45`], qt: [`${h}:45`, `${h}:15`], tt: [`${h}:10`, `${h}:50`] }[form];
     return { kind, say: T[0], answer: T[1], opts: shuffle([T[1]].concat(wrong)), tip: 'past 是「過了」，to 是「差幾分到」。half past 是 30 分，quarter 是 15 分。' };
   }
@@ -194,5 +192,5 @@ export function numQuestion(kind = pick(['teen', 'price', 'time', 'date'])) {
   const alt = useTeen ? 30 : pick([13, 14, 15]);
   const month = pick(['May', 'June', 'July', 'March']);
   const useD = Math.random() < 0.5 ? d : alt;
-  return { kind: 'date', say: `the ${ORD[useD]} of ${month}`, answer: `${useD} ${month}`, opts: [d, alt].sort((x, y) => x - y).map((x) => `${x} ${month}`), tip: '日期用序數：thirteenth（13 日）和 thirtieth（30 日）很像。最保險的做法是請對方寫下來。' };
+  return { kind: 'date', say: `the ${ordinalWords(useD)} of ${month}`, answer: `${useD} ${month}`, opts: [d, alt].sort((x, y) => x - y).map((x) => `${x} ${month}`), tip: '日期用序數：thirteenth（13 日）和 thirtieth（30 日）很像。最保險的做法是請對方寫下來。' };
 }

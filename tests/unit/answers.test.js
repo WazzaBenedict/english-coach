@@ -94,6 +94,20 @@ test('聽寫：記下漏掉的字和聽不見的字尾', () => {
   assert.equal(S.misses["i'm"], 1);
 });
 
+test('聽寫：寫法不同不算漏字，連字號的字只記真的漏掉的那一半', () => {
+  fresh();
+  assert.equal(logDictation('d:d5:5', "No, it's about a five-minute walk.", 'no its about a five minit walk'), 86);
+  assert.deepEqual(S.misses, { minute: 1 }, '記的是 minute，不是 five');
+  fresh();
+  assert.equal(logDictation('d:d15:7', "That's thirty-one pounds altogether.", 'thats £31 altogether'), 100);
+  assert.deepEqual(S.misses, {});
+  assert.deepEqual([S.answers['x:endings'].n, S.answers['x:endings'].bad], [2, 0], "That's 和 pounds 兩個字尾都寫到了");
+  fresh();
+  logDictation('d:d15:7', "That's thirty-one pounds altogether.", 'that 31 pound altogether');
+  assert.deepEqual(S.misses, { "that's": 1, pounds: 1 });
+  assert.deepEqual([S.answers['x:endings'].n, S.answers['x:endings'].bad], [2, 2]);
+});
+
 test('聽寫：漏字的清單不會無限變長', () => {
   const misses = {};
   for (let i = 0; i < 301; i++) misses['w' + i] = i + 1;

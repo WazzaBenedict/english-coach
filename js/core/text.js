@@ -42,10 +42,51 @@ export function tokenize(text) {
 export const normWords = (s) => toUS(String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’‘]/g, "'"))
   .replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter(Boolean);
 
+// ---------- 數字 ----------
+const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const ORDINALS = { one: 'first', two: 'second', three: 'third', five: 'fifth', eight: 'eighth', nine: 'ninth', twelve: 'twelfth' };
+const MONEY = { '£': 'pound', $: 'dollar', '€': 'euro' };
+
+/** 0 到 999 的英文說法，字和字之間用空白隔開：31 -> thirty one，120 -> one hundred and twenty */
+export function numberWords(n) {
+  if (n < 20) return ONES[n];
+  if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? ' ' + ONES[n % 10] : '');
+  return ONES[Math.floor(n / 100)] + ' hundred' + (n % 100 ? ' and ' + numberWords(n % 100) : '');
+}
+
+/** 序數：1 -> first，21 -> twenty first，30 -> thirtieth */
+export const ordinalWords = (n) => numberWords(n).replace(/[a-z]+$/, (w) => ORDINALS[w] || (w.endsWith('y') ? w.slice(0, -1) + 'ieth' : w + 'th'));
+
+/**
+ * 把阿拉伯數字換成英文字，比對時 31 和 thirty-one 才會算同一個答案。
+ * 語音辨識常把說出來的數字寫成阿拉伯數字（£12、12:30、30th），聽寫時也可能直接打數字。
+ * 只處理三位數以內的整數、序數、金額和幾點幾分。年份、四位數以上和小數不動。
+ */
+export const spellNumbers = (text) => String(text)
+  .replace(/(\d),(?=\d{3}(?!\d))/g, '$1')
+  .replace(/([£$€])(\d{1,3})(?:\.(\d\d))?(?![\d.,]*\d)/g, (m, sym, a, b) => `${a} ${MONEY[sym]}${Number(a) === 1 ? '' : 's'}${Number(b) ? ' ' + Number(b) : ''} `)
+  .replace(/(^|[^\d.,:])(\d{1,2})[:.](\d\d)(?!\d|[:.,]\d)/g, (m, pre, h, mm) => `${pre}${h} ${mm === '00' ? "o'clock" : mm[0] === '0' ? 'oh ' + mm[1] : mm} `)
+  .replace(/(^|[^\w.,])(\d{1,3})(?:st|nd|rd|th)\b/gi, (m, pre, n) => pre + ordinalWords(Number(n)))
+  .replace(/(\d)([a-z])/gi, '$1 $2')
+  .replace(/(^|[^\w.,])(\d{1,3})(?!\d|[.,]\d)/g, (m, pre, n) => pre + numberWords(Number(n)));
+
+// 兩種寫法都對的字，比對時當成同一個
+const SAME = new Map([['okay', 'ok'], ['mister', 'mr'], ['missus', 'mrs'], ['doctor', 'dr']]);
+
+/**
+ * 比對用的字。在 normWords 之上再放寬三件事，免得把「聽對了，只是寫法不同」算成錯：
+ * 數字寫成英文字（31 和 thirty-one）、不管有沒有撇號（thats 和 that's）、兩種寫法都對的字（OK 和 okay）。
+ */
+export const matchWords = (s) => normWords(spellNumbers(s)).map((w) => w.replace(/'/g, '')).filter(Boolean).map((w) => SAME.get(w) || w);
+
 /** 目標句的每個字有沒有被說對或寫對（最長共同子序列），以及答對的百分比 */
 export function compareWords(target, said) {
-  const a = normWords(target);
-  const b = normWords(said);
+  const a = matchWords(target);
+  // 連字號的字寫成一個字也算對（Wi-Fi 寫成 wifi）：先拆回原來的幾個字再比
+  const joined = new Map();
+  for (const t of String(target).split(/\s+/)) { const w = matchWords(t); if (w.length > 1) joined.set(w.join(''), w); }
+  const b = matchWords(said).flatMap((w) => joined.get(w) || [w]);
   const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
   for (let i = a.length - 1; i >= 0; i--) {
     for (let j = b.length - 1; j >= 0; j--) dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
@@ -62,18 +103,19 @@ export function compareWords(target, said) {
 
 /**
  * 逐字標出對錯，畫面用來上色。
- * 回傳 { parts: [{ text, ok: true|false|null }], score }，ok 為 null 的是空白或純標點。
+ * 回傳 { parts: [{ text, ok: true|false|null, hits }], score }。ok 為 null 的是空白或純標點；
+ * hits 是這個片段裡每個字的對錯（一般只有一個字，five-minute 這種有兩個）。
  */
 export function diffWords(target, said) {
   const { hit, score } = compareWords(target, said);
   let k = 0;
   const parts = tokenize(target).map((t) => {
     // 一個片段可能包含不只一個字（five-minute、Wi-Fi、half-past），裡面每個字都對才算對
-    const n = t.word ? normWords(t.text).length : 0;
+    const n = t.word ? matchWords(t.text).length : 0;
     if (!n) return { text: t.text, ok: null };
-    const ok = hit.slice(k, k + n).every(Boolean);
+    const hits = hit.slice(k, k + n);
     k += n;
-    return { text: t.text, ok };
+    return { text: t.text, ok: hits.every(Boolean), hits };
   });
   return { parts, score };
 }
