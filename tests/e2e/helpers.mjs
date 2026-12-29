@@ -9,12 +9,12 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 
 /** 啟動本機伺服器和瀏覽器 */
 export async function start() {
-  const { server, url, overrides } = await serve(ROOT, 0);
+  const { server, url, overrides, headers } = await serve(ROOT, 0);
   // 有指定瀏覽器就用指定的；這台機器預先裝好的 Chromium 也直接拿來用；都沒有就用 Playwright 自己下載的
   const preinstalled = '/opt/pw-browsers/chromium';
   const executablePath = process.env.CHROMIUM_PATH || (fs.existsSync(preinstalled) ? preinstalled : undefined);
   const browser = await chromium.launch(executablePath ? { executablePath } : {});
-  return { url, browser, overrides, stop: async () => { await browser.close(); server.close(); } };
+  return { url, browser, overrides, headers, stop: async () => { await browser.close(); server.close(); } };
 }
 
 /** 無頭瀏覽器沒有語音引擎，所以換成一個會立刻「唸完」的假朗讀，並記下唸過的句子 */

@@ -17,7 +17,7 @@ import { meView, statsView, planView, settingsView } from './views/me.js';
 import { reportView } from './views/report.js';
 
 // tab：亮起哪個分頁；study：停留時間算不算學習時間；live：同步帶來新資料時可以直接重畫
-defineRoutes({
+const ROUTES = {
   '': { view: homeView, tab: 'today', title: '', live: true },
   start: { view: startView, tab: '', title: '開始設定' },
   lesson: { view: lessonView, tab: '', title: '上課', study: true },
@@ -41,7 +41,8 @@ defineRoutes({
   report: { view: reportView, tab: 'me', title: '學習報告', live: true },
   plan: { view: planView, tab: 'me', title: '學習路線', live: true },
   settings: { view: settingsView, tab: 'me', title: '設定' },
-});
+};
+defineRoutes(ROUTES);
 
 initShell();
 initActivity();
@@ -75,22 +76,16 @@ window.addEventListener('unhandledrejection', (e) => warn(e.reason));
 const swAllowed = () => { try { return location.protocol === 'https:' || localStorage.getItem('english-coach-dev-sw') === '1'; } catch { return false; } };
 if ('serviceWorker' in navigator && swAllowed()) {
   const sw = navigator.serviceWorker;
-  let silent = false;   // 從第三版升級時不用提示，直接換上新的離線功能
   let reloading = false;
   let hadController = !!sw.controller;
-
-  /** 問目前的離線程式是哪一版。第三版的不會回答，所以回傳 null。 */
-  const versionOf = (worker) => new Promise((resolve) => {
-    const ch = new MessageChannel();
-    const timer = setTimeout(() => resolve(null), 500);
-    ch.port1.onmessage = (e) => { clearTimeout(timer); resolve(e.data); };
-    try { worker.postMessage({ type: 'version' }, [ch.port2]); } catch { clearTimeout(timer); resolve(null); }
-  });
+  // 現在負責的是不是第三版（含）以前的離線程式：看它留下的快取名稱，和 sw.js 用同一條規則。
+  // 是的話，新的離線程式會自己接手（見 tools/gen-sw.mjs），這個畫面已經是新版，不用提示也不用重新載入。
+  let fromLegacy = (window.caches ? caches.keys() : Promise.resolve([])).then((keys) => keys.some((k) => /^english-coach-v\d+$/.test(k))).catch(() => false);
 
   /** 新版本下載好了：問使用者要不要現在換上 */
   const ready = async (worker) => {
     if (!sw.controller) return;   // 第一次安裝，不需要提示
-    if ((await versionOf(sw.controller)) === null) { silent = true; worker.postMessage('skip-waiting'); return; }
+    if (await fromLegacy) { worker.postMessage('skip-waiting'); return; }
     toast('有新版本可以用了', { ms: 0, action: { label: '更新', onclick: () => worker.postMessage('skip-waiting') } });
   };
 
@@ -107,13 +102,16 @@ if ('serviceWorker' in navigator && swAllowed()) {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
   }).catch(() => { /* 離線功能不是必要的 */ });
 
-  sw.addEventListener('controllerchange', () => {
-    // 第一次安裝，或從第三版安靜升級：畫面已經是新的，不用重新載入
-    if (!hadController || silent) { hadController = true; silent = false; return; }
-    if (reloading) return;
+  sw.addEventListener('controllerchange', async () => {
+    const first = !hadController;
+    const legacy = await fromLegacy;
+    hadController = true;
+    fromLegacy = Promise.resolve(false);
+    // 第一次安裝，或從第三版接手：畫面已經是新的，不用重新載入
+    if (first || legacy || reloading) return;
     reloading = true;
     // 正在上課或練習時不要打斷，等離開那一頁再重新載入
-    const busy = () => ['lesson', 'review', 'listen', 'dictation', 'numbers', 'read'].includes(parseHash()[0]);
+    const busy = () => !!(ROUTES[parseHash()[0]] || {}).study;
     if (!busy()) { location.reload(); return; }
     window.addEventListener('hashchange', () => { if (!busy()) location.reload(); });
   });

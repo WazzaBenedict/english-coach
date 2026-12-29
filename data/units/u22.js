@@ -22,15 +22,15 @@ export default {
   gist: { q: '這通電話的重點是什麼？', opts: ['上課時間改了', '學費漲價了', '老師換人了'], a: 0 },
   words: `
 call|v./n.|/kɔːl/|打電話；通話|I'll call you tomorrow.|我明天打給你。
-video call|phr.|/ˈvɪdiəʊ kɔːl/|視訊通話|Could we do a video call?|我們可以用視訊通話嗎？
+video call|phr.|/ˈvɪdiəʊ kɔːl/|視訊通話|Could we do a video call?|我們可以用視訊通話嗎？|/ˈvɪdioʊ kɔːl/
 school|n.|/skuːl/|學校|She works in a school.|她在學校工作。
 lesson|n.|/ˈlesən/|課|My lesson is on Monday.|我的課在星期一。
-moment|n.|/ˈməʊmənt/|片刻|Just a moment, please.|請等一下。
-confirm|v.|/kənˈfɜːm/|確認|Could you confirm the time?|可以確認時間嗎？
-mobile|n.|/ˈməʊbaɪl/|手機（英式）|What's your mobile number?|你的手機號碼是幾號？
+moment|n.|/ˈməʊmənt/|片刻|Just a moment, please.|請等一下。|/ˈmoʊmənt/
+confirm|v.|/kənˈfɜːm/|確認|Could you confirm the time?|可以確認時間嗎？|/kənˈfɜːrm/
+mobile|n.|/ˈməʊbaɪl/|手機（英式）|What's your mobile number?|你的手機號碼是幾號？|/ˈmoʊbəl/
 ring|v.|/rɪŋ/|打電話（英式）|I'll ring you later.|我晚點打給你。
-information|n.|/ˌɪnfəˈmeɪʃən/|資訊|I need some information.|我需要一些資訊。
-of course|phr.|/əv ˈkɔːs/|當然|Of course. No problem.|當然。沒問題。
+information|n.|/ˌɪnfəˈmeɪʃən/|資訊|I need some information.|我需要一些資訊。|/ˌɪnfərˈmeɪʃən/
+of course|phr.|/əv ˈkɔːs/|當然|Of course. No problem.|當然。沒問題。|/əv ˈkɔːrs/
 is that right|phr.|/ɪz ðæt ˈraɪt/|這樣對嗎|Four o'clock. Is that right?|四點。對嗎？
 speak up|phr.|/ˌspiːk ˈʌp/|說大聲一點|Could you speak up, please?|可以請你說大聲一點嗎？
 `,

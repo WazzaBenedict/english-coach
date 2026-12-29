@@ -28,8 +28,8 @@ free|adj.|/friː/|有空的；免費的|Are you free on Saturday?|你星期六�
 address|n.|/əˈdres/|地址|What's your address?|你的地址是什麼？
 message|n.|/ˈmesɪdʒ/|訊息|Could you send me a message?|可以傳訊息給我嗎？
 send|v.|/send/|寄、傳送|I'll send you the address.|我會把地址傳給你。
-party|n.|/ˈpɑːti/|派對|We're having a party.|我們要辦派對。
-going to|phr.|/ˈɡəʊɪŋ tə/|打算、將要|I'm going to study tonight.|我今晚打算讀書。
+party|n.|/ˈpɑːti/|派對|We're having a party.|我們要辦派對。|/ˈpɑːrti/
+going to|phr.|/ˈɡəʊɪŋ tə/|打算、將要|I'm going to study tonight.|我今晚打算讀書。|/ˈɡoʊɪŋ tə/
 would you like|phr.|/wʊd ju ˈlaɪk/|你想要…嗎|Would you like to come?|你想來嗎？
 I'd love to|phr.|/aɪd ˈlʌv tuː/|我很樂意|Thanks, I'd love to.|謝謝，我很樂意。
 I'm afraid|phr.|/aɪm əˈfreɪd/|恐怕、很抱歉|I'm afraid I can't come.|我恐怕不能來。

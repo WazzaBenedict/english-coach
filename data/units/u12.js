@@ -7,7 +7,7 @@ export default {
   title: '表達意見',
   tip: 'IELTS 口說暖身。學會「意見、理由、例子」三步驟。',
   cando: '我可以說出自己的意見，並給一個理由和一個例子。',
-  grammar: null,
+  grammar: 'g17',
   lines: [
     ['A', 'Do you think it is better to live in a city or in the countryside?', '你覺得住在城市還是鄉下比較好？'],
     ['B', 'In my opinion, living in a city is better.', '依我看，住在城市比較好。'],
@@ -29,11 +29,11 @@ because|conj.|/bɪˈkɒz/|因為|I am late because of the rain.|我因為下雨�
 job|n.|/dʒɒb/|工作、職業|What is your job?|你的工作是什麼？|/dʒɑːb/
 convenient|adj.|/kənˈviːniənt/|方便的|The underground is convenient.|地鐵很方便。
 crowded|adj.|/ˈkraʊdɪd/|擁擠的|The train is crowded.|火車很擠。
-however|adv.|/haʊˈevə/|不過、然而|However, I prefer the city.|不過，我比較喜歡城市。
+however|adv.|/haʊˈevə/|不過、然而|However, I prefer the city.|不過，我比較喜歡城市。|/haʊˈevər/
 advantage|n.|/ədˈvɑːntɪdʒ/|優點|One advantage is the low cost.|一個優點是成本低。|/ədˈvæntɪdʒ/
-for example|phr.|/fər ɪɡˈzɑːmpl/|例如|For example, I can see a doctor easily.|例如，我可以很容易看到醫生。
+for example|phr.|/fər ɪɡˈzɑːmpəl/|例如|For example, I can see a doctor easily.|例如，我可以很容易看到醫生。|/fər ɪɡˈzæmpəl/
 easily|adv.|/ˈiːzəli/|容易地|I can find it easily.|我可以輕鬆找到它。
-public transport|n.|/ˌpʌblɪk ˈtrænspɔːt/|大眾運輸|Public transport is convenient.|大眾運輸很方便。
+public transport|n.|/ˌpʌblɪk ˈtrænspɔːt/|大眾運輸|Public transport is convenient.|大眾運輸很方便。|/ˌpʌblɪk ˈtrænspɔːrt/
 expensive|adj.|/ɪkˈspensɪv/|貴的|It is too expensive.|太貴了。
 `,
   frames: [

@@ -5,7 +5,7 @@ import { go } from '../ui/router.js';
 import { createStage } from '../ui/stage.js';
 import { openSheet, confirmSheet, openWord, addCustomWord, toast } from '../ui/sheet.js';
 import { S, save, markTask } from '../core/store.js';
-import { LEVELS, allWords } from '../core/words.js';
+import { LEVELS, PACK_IDS, allWords } from '../core/words.js';
 import { buildQueue, freshPool, wordStats, cardStatus } from '../core/srs.js';
 import { PACKS } from '../../data/packs.js';
 import { cardRunner } from './steps.js';
@@ -24,7 +24,11 @@ export function wordRow(w, opt = {}) {
     opt.ondelete ? iconBtn('trash-2', `刪除 ${w.word}`, { onclick: () => opt.ondelete(w) }) : null);
 }
 
-const packWords = (p) => allWords().filter((w) => w.pack === p.id);
+/** 字包裡的字，依字包的順序。在單元裡教過的字也算在內。 */
+const packWords = (p) => {
+  const byId = new Map(allWords().map((w) => [w.id, w]));
+  return (PACK_IDS[p.id] || []).map((id) => byId.get(id)).filter(Boolean);
+};
 const packLearned = (p) => packWords(p).filter((w) => S.cards[w.id]).length;
 
 // ---------- 單字首頁 ----------
@@ -34,7 +38,7 @@ export function wordsView(ctx) {
   const due = q.due.length;
   const fresh = q.fresh.length;
   const more = q.freshTotal;
-  const stat = (ico, value, label) => h('div.stat', icon(ico), h('b', String(value)), h('span', label));
+  const stat = (ico, value, label, unit) => h('div.stat', icon(ico), h('b', String(value), unit ? [' ', h('small', unit)] : null), h('span', label));
 
   const top = due + fresh > 0
     ? h('section.card.stack',
@@ -46,9 +50,9 @@ export function wordsView(ctx) {
   add(ctx.root,
     pageHead('單字', '間隔複習：快要忘記的時候再看一次，記得最牢。'),
     top,
-    h('div.stats', stat('layers', st.learned, `已學單字（共 ${st.total}）`), stat('badge-check', st.mature, '已經記熟'), stat('message-circle', st.chunks, '會說的句子')),
+    h('div.stats', stat('layers', st.learned, '已學單字', `/ ${st.total}`), stat('badge-check', st.mature, '已經記熟'), stat('message-circle', st.chunks, '會說的句子')),
     list(
-      item({ icon: 'list', title: '單字表', sub: `全部 ${st.total} 個字，可以搜尋和試聽`, href: '#/wordlist' }),
+      item({ icon: 'list', title: '單字表', sub: `全部 ${allWords().length} 個字（含主題字包），可以搜尋和試聽`, href: '#/wordlist' }),
       item({ icon: 'bookmark-plus', tone: 'accent', title: '自訂單字', sub: S.custom.length ? `${S.custom.length} 個。會優先排進每日複習` : '閱讀或聊天遇到的生字加進來', href: '#/wordlist/MY' }),
       PACKS.length ? item({ icon: 'shopping-bag', tone: 'ok', title: '主題字包', sub: PACKS.map((p) => p.title).slice(0, 4).join('、') + '…', href: '#/packs' }) : null));
 }

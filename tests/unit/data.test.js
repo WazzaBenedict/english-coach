@@ -10,7 +10,7 @@ import { GLOSSARY } from '../../data/glossary.js';
 import { IELTS } from '../../data/ielts.js';
 import { PHASES, TIPS, REPAIR, SHOW_CARDS } from '../../data/plan.js';
 import { ICONS } from '../../js/ui/icons.js';
-import { parseRows, stems, unitWords } from '../../js/core/words.js';
+import { parseRows, stems, unitWords, lookup, RAW_WORDS } from '../../js/core/words.js';
 
 const isText = (s) => typeof s === 'string' && s.trim().length > 0 && s === s.trim();
 const ENDS = /[.?!]["”]?$/;
@@ -30,6 +30,10 @@ function allEnglish() {
     g.quiz.forEach((q, i) => { if (!/[\u4e00-\u9fff]/.test(q.q)) out.push([`文法 ${g.id} 第 ${i + 1} 題`, q.q]); });
   }
   REPAIR.forEach((r, i) => out.push([`救急句 ${i + 1}`, r[0]]));
+  SHOW_CARDS.forEach((r, i) => out.push([`大字卡 ${i + 1}`, r[0]]));
+  for (const p of PACKS) parseRows(p.words.split('\n').filter((r) => !r.startsWith('=')).join('\n')).forEach((w) => { if (w.ex) out.push([`字包 ${p.id} ${w.word} 例句`, w.ex]); });
+  for (const [part, qs] of Object.entries(IELTS.speak)) qs.forEach((q, i) => out.push([`IELTS 口說 ${part} 第 ${i + 1} 題`, q]));
+  IELTS.write.forEach((q, i) => out.push([`IELTS 寫作第 ${i + 1} 題`, q]));
   return out;
 }
 
@@ -161,14 +165,27 @@ test('補充單字、字包、小字典的格式', () => {
     }
   }
   const packIds = new Set();
+  const known = new Set();
+  for (const u of UNITS) unitWords(u).forEach((w) => known.add(w.word));
+  for (const text of Object.values(EXTRA_WORDS)) parseRows(text).forEach((w) => known.add(w.word));
   for (const p of PACKS) {
     assert.ok(isText(p.id) && isText(p.title) && ICONS[p.icon], `字包 ${p.id}`);
     assert.ok(!packIds.has(p.id)); packIds.add(p.id);
+    const inPack = new Set();
     for (const row of p.words.trim().split('\n')) {
+      const word = row.startsWith('=') ? row.slice(1) : row.split('|')[0];
+      assert.ok(!inPack.has(word), `字包 ${p.id} 裡 ${word} 重複了`);
+      inPack.add(word);
+      if (row.startsWith('=')) { assert.ok(known.has(word), `字包 ${p.id} 引用的 ${word} 不存在`); continue; }
       const f = row.split('|');
-      assert.ok(f.length >= 4 && f.length <= 7 && isText(f[0]) && isText(f[3]), `字包 ${p.id}：${row}`);
+      assert.ok(f.length >= 4 && f.length <= 7 && isText(f[0]) && isText(f[1]) && isText(f[3]), `字包 ${p.id}：${row}`);
       assert.match(f[2], /^\/[^/]+\/$/, row);
+      if (f[4]) { assert.ok(isText(f[5] || ''), `字包 ${p.id} 的 ${word} 有例句但沒有中文`); assert.match(f[4], ENDS, row); }
+      if (f[6] !== undefined) { assert.match(f[6], /^\/[^/]+\/$/, row); assert.notEqual(f[6], f[2], `字包 ${p.id} 的 ${word} 美式音標和英式一樣就不用寫`); }
+      assert.ok(!known.has(word), `字包 ${p.id} 的 ${word} 在別處已經教過，請改寫成「=${word}」`);
+      known.add(word);
     }
+    assert.ok(inPack.size >= 10, `字包 ${p.id} 至少 10 個字`);
   }
   for (const row of GLOSSARY.trim().split('\n').filter(Boolean)) {
     const f = row.split('|');
@@ -210,4 +227,34 @@ test('IELTS、路線、救急句的資料', () => {
   assert.ok(TIPS.length >= 7 && TIPS.every(isText));
   assert.ok(REPAIR.length >= 10 && REPAIR.every((r) => isText(r[0]) && isText(r[1])));
   assert.ok(SHOW_CARDS.length >= 3);
+});
+
+test('小字典：條目不重複，也不和單字卡重複', () => {
+  const cards = new Set(RAW_WORDS.map((w) => w.word.toLowerCase()));
+  const seen = new Set();
+  for (const row of GLOSSARY.trim().split('\n').filter(Boolean)) {
+    const key = row.split('|')[0].toLowerCase();
+    assert.ok(!seen.has(key), `小字典裡 ${key} 重複了`);
+    assert.ok(!cards.has(key), `${key} 已經是單字卡，不用再放進小字典`);
+    seen.add(key);
+  }
+});
+
+test('課文裡的每個字都查得到（單字卡、字包或小字典）', () => {
+  // 文法題裡故意寫錯的選項不算
+  const wrongOnPurpose = new Set(['buyed', 'goed', 'expensiver', 'shoulds', 'downs']);
+  const texts = allEnglish().map(([where, en]) => [where, en.replace(/___/g, ' ')]);
+  for (const g of GRAMMAR) g.quiz.forEach((q) => q.opts.forEach((o) => texts.push([`文法 ${g.id} 的選項`, o])));
+  for (const u of UNITS) texts.push([`單元 ${u.n} 短文標題`, u.read.title]);
+  SOUNDS.forEach((s) => s.ex.forEach((x) => texts.push([`發音 ${s.sym} 的例字`, x])));
+  PAIRS.forEach((x) => { texts.push(['辨音', x.a]); texts.push(['辨音', x.b]); });
+  const missing = new Map();
+  for (const [where, en] of texts) {
+    for (const tok of en.split(/[\s/–—…]+/)) {
+      const key = stems(tok)[0];
+      if (!key || !/[a-z]/.test(key) || wrongOnPurpose.has(key)) continue;
+      if (!lookup(tok)) missing.set(key, where);
+    }
+  }
+  assert.deepEqual([...missing].map(([k, where]) => `${k}（${where}）`), [], '這些字點了會查不到，請加進 data/glossary.js');
 });

@@ -146,7 +146,8 @@ export function unitProgress(unit) {
 }
 
 /** 給 AI 語音對話用的提示詞。內容只有課文，不含使用者的個人資料。 */
-export const aiPrompt = (unit) => `Please be my English conversation partner. I am an adult beginner (CEFR A1 to A2) learning British English, and I am hard of hearing.
+const AI_LEVEL = { A1: 'an adult beginner (CEFR A1)', A2: 'an adult learner (CEFR A2)', B1: 'an adult learner (CEFR A2 to B1)' };
+export const aiPrompt = (unit) => `Please be my English conversation partner. I am ${AI_LEVEL[unit.level] || AI_LEVEL.A1} learning British English, and I am hard of hearing.
 Let's role-play a conversation like this model:
 ${unit.lines.map((l) => `${l[0]}: ${l[1]}`).join('\n')}
 Rules: You are A and I am B. Change the details so it is a new conversation. Say one short, simple sentence at a time, then wait for me. Always show your words as text too. If I make a mistake, reply naturally first, then show the correct sentence on one line. After about eight turns, tell me two things I did well and one thing to practise. Use Traditional Chinese only if I ask for help.`;

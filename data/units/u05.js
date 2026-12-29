@@ -28,14 +28,14 @@ second|adj.|/ˈsekənd/|第二的|Take the second left.|在第二個路口左轉
 left|adj./n.|/left/|左邊|It is on your left.|在你的左手邊。
 right|adj./n.|/raɪt/|對的；右邊|Turn right at the corner.|在轉角右轉。
 next to|prep.|/ˈnekst tə/|在…旁邊|It's next to the bank.|它在銀行旁邊。
-far|adj./adv.|/fɑː/|遠的|Is it far from here?|離這裡遠嗎？
+far|adj./adv.|/fɑː/|遠的|Is it far from here?|離這裡遠嗎？|/fɑːr/
 about|prep./adv.|/əˈbaʊt/|大約、關於|It's about a five-minute walk.|走路大約五分鐘。
 walk|v./n.|/wɔːk/|走路|I walk to work.|我走路上班。
 map|n.|/mæp/|地圖|Could you show me on the map?|你可以在地圖上指給我看嗎？
-here|adv.|/hɪə/|這裡|We are here.|我們在這裡。
-there|adv.|/ðeə/|那裡|The station is there.|車站在那裡。
+here|adv.|/hɪə/|這裡|We are here.|我們在這裡。|/hɪr/
+there|adv.|/ðeə/|那裡|The station is there.|車站在那裡。|/ðer/
 street|n.|/striːt/|街道|Go down this street.|沿著這條街走。
-turn|v.|/tɜːn/|轉彎|Turn left at the corner.|在轉角左轉。
+turn|v.|/tɜːn/|轉彎|Turn left at the corner.|在轉角左轉。|/tɜːrn/
 `,
   frames: [
     { en: 'Excuse me, how do I get to ___?', zh: '不好意思，請問＿怎麼走？', opts: [['the train station', '火車站'], ['the bank', '銀行'], ['the hospital', '醫院'], ['this hotel', '這家飯店']] },

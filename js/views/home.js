@@ -148,7 +148,7 @@ function banners(ctx) {
   if (device.seen !== 4) {
     out.push(h('section.banner', icon('sparkles'), h('div.grow',
       h('b', 'English Coach 更新了'),
-      h('p.small', '新的畫面、課程地圖、學習統計、深色模式，句子裡的每個英文字都能點來查意思，還多了第三冊。你的進度都還在。'),
+      h('p.small', '新的畫面、課程地圖、學習統計、深色模式，句子裡的每個英文字都能點來查意思。課程多了第三冊和 12 個主題字包，答錯的題目會自動排回來再練。你的進度都還在。'),
       h('div.acts', btn('知道了', { size: 'sm', kind: 'primary', onclick: dismiss('seen', 4) }), linkBtn('看課程地圖', '#/course', { size: 'sm', onclick: () => { device.seen = 4; saveDevice(); } })))));
     return out;
   }

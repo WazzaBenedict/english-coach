@@ -23,20 +23,20 @@ export default {
   gist: { q: 'B 想買什麼？', opts: ['一雙鞋', '一件夾克', '一本書'], a: 1 },
   words: `
 help|v./n.|/help/|幫助|Can you help me?|你可以幫我嗎？
-look for|phr.|/ˈlʊk fɔː/|尋找|I'm looking for a jacket.|我在找一件夾克。
+look for|phr.|/ˈlʊk fɔː/|尋找|I'm looking for a jacket.|我在找一件夾克。|/ˈlʊk fɔːr/
 jacket|n.|/ˈdʒækɪt/|夾克、外套|I need a new jacket.|我需要一件新夾克。
 size|n.|/saɪz/|尺寸|What size do you wear?|你穿什麼尺寸？
-wear|v.|/weə/|穿、戴|I wear glasses.|我戴眼鏡。
+wear|v.|/weə/|穿、戴|I wear glasses.|我戴眼鏡。|/wer/
 try|v.|/traɪ/|嘗試|Let me try again.|讓我再試一次。
 fitting room|n.|/ˈfɪtɪŋ ruːm/|試衣間|The fitting room is over there.|試衣間在那邊。
 small|adj.|/smɔːl/|小的|Do you have a small size?|你們有小號的嗎？
-large|adj.|/lɑːdʒ/|大的|Do you have a larger one?|你們有大一號的嗎？
-here you are|phr.|/ˌhɪə ju ˈɑː/|給你（把東西遞給對方時說）|Here you are.|給你。
+large|adj.|/lɑːdʒ/|大的|Do you have a larger one?|你們有大一號的嗎？|/lɑːrdʒ/
+here you are|phr.|/ˌhɪə ju ˈɑː/|給你（把東西遞給對方時說）|Here you are.|給你。|/ˌhɪr ju ˈɑːr/
 fit|v.|/fɪt/|合身|This one fits.|這件合身。
 need|v.|/niːd/|需要|I need your help.|我需要你的幫忙。
 price|n.|/praɪs/|價格|What is the price?|價格是多少？
 comfortable|adj.|/ˈkʌmftəbəl/|舒服的|This chair is comfortable.|這張椅子很舒服。|/ˈkʌmftərbəl/
-winter|n.|/ˈwɪntə/|冬天|It is cold in winter.|冬天很冷。
+winter|n.|/ˈwɪntə/|冬天|It is cold in winter.|冬天很冷。|/ˈwɪntər/
 `,
   frames: [
     { en: "I'm looking for ___.", zh: '我在找＿。', opts: [['a jacket', '一件夾克'], ['a shirt', '一件襯衫'], ['some shoes', '鞋子'], ['a gift', '禮物']] },

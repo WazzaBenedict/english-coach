@@ -22,16 +22,16 @@ export default {
   gist: { q: 'B 晚上通常做什麼？', opts: ['去健身房', '在家吃晚餐、讀英文', '上班'], a: 1 },
   words: `
 get up|phr.|/ˌɡet ˈʌp/|起床|I get up at seven.|我七點起床。
-early|adj./adv.|/ˈɜːli/|早的、早|That's early!|好早！
+early|adj./adv.|/ˈɜːli/|早的、早|That's early!|好早！|/ˈɜːrli/
 late|adj./adv.|/leɪt/|晚的、遲到|Sorry I'm late.|抱歉我遲到了。
 evening|n.|/ˈiːvnɪŋ/|晚上|What do you do in the evening?|你晚上做什麼？
 breakfast|n.|/ˈbrekfəst/|早餐|I have breakfast at home.|我在家吃早餐。
-dinner|n.|/ˈdɪnə/|晚餐|We have dinner at seven.|我們七點吃晚餐。
+dinner|n.|/ˈdɪnə/|晚餐|We have dinner at seven.|我們七點吃晚餐。|/ˈdɪnər/
 always|adv.|/ˈɔːlweɪz/|總是|I always go to bed early.|我總是很早睡。
-often|adv.|/ˈɒfən/|常常|I often walk to work.|我常常走路上班。
-never|adv.|/ˈnevə/|從不|He never drinks coffee.|他從不喝咖啡。
-half past|phr.|/ˌhɑːf ˈpɑːst/|…點半|It's half past six.|現在六點半。
-go to bed|phr.|/ˌɡəʊ tə ˈbed/|上床睡覺|I go to bed at eleven.|我十一點上床睡覺。
+often|adv.|/ˈɒfən/|常常|I often walk to work.|我常常走路上班。|/ˈɔːfən/
+never|adv.|/ˈnevə/|從不|He never drinks coffee.|他從不喝咖啡。|/ˈnevər/
+half past|phr.|/ˌhɑːf ˈpɑːst/|…點半|It's half past six.|現在六點半。|/ˌhæf ˈpæst/
+go to bed|phr.|/ˌɡəʊ tə ˈbed/|上床睡覺|I go to bed at eleven.|我十一點上床睡覺。|/ˌɡoʊ tə ˈbed/
 study|v.|/ˈstʌdi/|學習、讀書|I study English every day.|我每天讀英文。
 `,
   frames: [

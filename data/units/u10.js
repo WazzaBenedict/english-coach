@@ -7,7 +7,7 @@ export default {
   title: '飯店入住',
   tip: '可以請櫃台把房號和 Wi-Fi 密碼寫下來。',
   cando: '我可以辦理飯店入住，並詢問早餐和 Wi-Fi。',
-  grammar: null,
+  grammar: 'g16',
   lines: [
     ['B', 'Hi, I have a reservation under the name Alex.', '嗨，我有訂房，名字是 Alex。'],
     ['A', 'Welcome. Can I see your ID, please?', '歡迎。可以看一下你的證件嗎？'],
@@ -21,19 +21,19 @@ export default {
   ],
   gist: { q: 'B 正在做什麼？', opts: ['辦理入住', '退房', '訂機票'], a: 0 },
   words: `
-reservation|n.|/ˌrezəˈveɪʃn/|預訂|I have a reservation.|我有訂房。
+reservation|n.|/ˌrezəˈveɪʃən/|預訂|I have a reservation.|我有訂房。|/ˌrezərˈveɪʃən/
 welcome|excl.|/ˈwelkəm/|歡迎|Welcome to London.|歡迎來到倫敦。
 have|v.|/hæv/|有|I have two tickets.|我有兩張票。
 ID|n.|/ˌaɪ ˈdiː/|身分證件|Can I see your ID, please?|可以看一下你的證件嗎？
-parking|n.|/ˈpɑːkɪŋ/|停車、停車位|Is parking included?|有含停車嗎？
+parking|n.|/ˈpɑːkɪŋ/|停車、停車位|Is parking included?|有含停車嗎？|/ˈpɑːrkɪŋ/
 room|n.|/ruːm/|房間|My room is small.|我的房間很小。
 night|n.|/naɪt/|晚上|Good night.|晚安。
 include|v.|/ɪnˈkluːd/|包含|Is breakfast included?|有含早餐嗎？
 clean|adj.|/kliːn/|乾淨的|The room is clean and quiet.|房間乾淨又安靜。
 Wi-Fi|n.|/ˈwaɪ faɪ/|無線網路|Is there Wi-Fi in the room?|房間裡有無線網路嗎？
-password|n.|/ˈpɑːswɜːd/|密碼|What is the Wi-Fi password?|Wi-Fi 密碼是什麼？
-floor|n.|/flɔː/|樓層、地板|Your room is on the fifth floor.|你的房間在五樓。
-number|n.|/ˈnʌmbə/|號碼、數字|What is your room number?|你的房號是幾號？
+password|n.|/ˈpɑːswɜːd/|密碼|What is the Wi-Fi password?|Wi-Fi 密碼是什麼？|/ˈpæswɜːrd/
+floor|n.|/flɔː/|樓層、地板|Your room is on the fifth floor.|你的房間在五樓。|/flɔːr/
+number|n.|/ˈnʌmbə/|號碼、數字|What is your room number?|你的房號是幾號？|/ˈnʌmbər/
 fifth|adj.|/fɪfθ/|第五的|It is on the fifth floor.|在五樓。
 write down|phr.|/ˌraɪt ˈdaʊn/|寫下來|Could you write down the room number?|可以幫我寫下房號嗎？
 `,

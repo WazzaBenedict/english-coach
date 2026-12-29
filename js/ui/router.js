@@ -1,7 +1,7 @@
 // 路由：網址 # 後面的路徑決定顯示哪個頁面。
 // 每個頁面是一個函式 view(ctx)，把內容放進 ctx.root。
 import { h, mount, $ } from './dom.js';
-import { btn, card } from './components.js';
+import { btn } from './components.js';
 import { closeSheets } from './sheet.js';
 import { setTab } from './shell.js';
 import { flushStudyTime, setCounting } from './activity.js';
@@ -31,7 +31,7 @@ function runCleanups() {
 }
 
 function errorView(err) {
-  return card(h('h1', { tabindex: '-1' }, '這一頁出了點問題'),
+  return h('section.card.stack', h('h1', { tabindex: '-1' }, '這一頁出了點問題'),
     h('p.muted', '你的學習進度沒有受影響。請重新整理再試一次；如果一直發生，可以到「我的」→「設定」匯出備份。'),
     h('p.small.muted', String((err && err.message) || err)),
     h('div.row', btn('重新整理', { kind: 'primary', icon: 'refresh-cw', onclick: () => location.reload() }), h('a.btn', { href: '#/' }, '回首頁')));

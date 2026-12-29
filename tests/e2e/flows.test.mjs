@@ -431,6 +431,12 @@ test('鍵盤操作：Tab 可以走到主要按鈕，Enter、數字鍵、空白�
   // 空白鍵播放主要聲音
   await goto(page, 'review');
   await page.waitForSelector('.stage');
+  // 複習的順序是隨機的。抽到「看中文說英文」的卡片時，正面沒有聲音，要先翻面才有播放鈕。
+  if (await page.locator('.stage [data-main-audio]').count() === 0) {
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.stage [data-main-audio]');
+    await page.waitForTimeout(100);   // 翻面時會自動唸一次，等它唸完再開始算
+  }
   const spokenBefore = (await page.evaluate(() => window.__spoken)).length;
   await page.keyboard.press(' ');
   assert.ok((await page.evaluate(() => window.__spoken)).length > spokenBefore, '空白鍵會播放');

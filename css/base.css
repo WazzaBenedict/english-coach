@@ -69,6 +69,10 @@ button { cursor: pointer; }
 }
 #app > .view { display: flex; flex-direction: column; gap: 16px; animation: view-in 0.24s var(--ease); }
 @keyframes view-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* 程式還在下載時的提示。過 0.8 秒才出現，平常開得快就看不到。 */
+.boot-note { display: none; padding: 56px 0; text-align: center; color: var(--ink-3); }
+.js .boot-note { display: block; opacity: 0; animation: boot-note 0.01s 0.8s forwards; }
+@keyframes boot-note { to { opacity: 1; } }
 
 #side .brand, #side-foot { display: none; }
 #nav {
@@ -101,10 +105,11 @@ button { cursor: pointer; }
   #appbar { display: none; }
   #nav { position: static; display: flex; flex-direction: column; gap: 4px; height: auto; padding: 0; border: 0; background: none; }
   #nav a { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 10px 12px; border-radius: var(--r-md); font-size: 0.98rem; }
-  #nav a .tab-ico { width: auto; height: auto; background: none !important; }
+  #nav a .tab-ico { position: static; width: auto; height: auto; background: none !important; }
   #nav a:hover { background: var(--surface-2); color: var(--ink); }
   #nav a[aria-current="page"] { background: var(--brand-soft); }
-  #nav .badge { position: static; margin-left: auto; }
+  /* 待複習的張數放在這一列的最右邊，不會把這一列撐高 */
+  #nav .badge { top: 50%; right: 12px; transform: translateY(-50%); }
   #side-foot { display: flex; flex-direction: column; gap: 4px; margin-top: auto; }
   #app { padding: 32px 32px 64px; }
   html { scroll-padding-top: 24px; }

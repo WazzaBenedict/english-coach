@@ -22,7 +22,7 @@ export default {
   ],
   gist: { q: 'B 想請對方做什麼？', opts: ['幫忙買東西', '配合他的聽力狀況', '一起吃飯'], a: 1 },
   words: `
-hard of hearing|phr.|/ˌhɑːd əv ˈhɪərɪŋ/|聽力不好的、重聽的|I'm hard of hearing.|我有聽力障礙。
+hard of hearing|phr.|/ˌhɑːd əv ˈhɪərɪŋ/|聽力不好的、重聽的|I'm hard of hearing.|我有聽力障礙。|/ˌhɑːrd əv ˈhɪrɪŋ/
 speak|v.|/spiːk/|說（語言）|Can you speak slowly?|你可以說慢一點嗎？
 slow|adj.|/sləʊ/|慢的|The train is slow today.|今天的火車很慢。|/sloʊ/
 face|n./v.|/feɪs/|臉；面對|Please face me when you talk.|說話時請面對我。

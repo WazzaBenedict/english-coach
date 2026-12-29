@@ -21,21 +21,21 @@ export default {
   ],
   gist: { q: 'B 去過英格蘭嗎？', opts: ['去過兩次', '沒去過，但很想去', '住在那裡'], a: 1 },
   words: `
-ever|adv.|/ˈevə/|曾經（用在問句）|Have you ever been to England?|你去過英格蘭嗎？
+ever|adv.|/ˈevə/|曾經（用在問句）|Have you ever been to England?|你去過英格蘭嗎？|/ˈevər/
 twice|adv.|/twaɪs/|兩次|I've been there twice.|我去過那裡兩次。
 once|adv.|/wʌns/|一次|I've tried it once.|我試過一次。
-before|adv./prep.|/bɪˈfɔː/|以前；在…之前|I've never done this before.|我以前從來沒做過這件事。
+before|adv./prep.|/bɪˈfɔː/|以前；在…之前|I've never done this before.|我以前從來沒做過這件事。|/bɪˈfɔːr/
 yet|adv.|/jet/|還（沒）|I haven't finished yet.|我還沒做完。
 just|adv.|/dʒʌst/|剛剛；只是|I've just arrived.|我剛到。
 month|n.|/mʌnθ/|月|I've studied for six months.|我學了六個月。
 abroad|adv.|/əˈbrɔːd/|在國外|I've never been abroad.|我從來沒出過國。
 café|n.|/ˈkæfeɪ/|咖啡館|Let's meet at the café.|我們在咖啡館見面吧。
-how long|phr.|/ˌhaʊ ˈlɒŋ/|多久|How long have you lived here?|你住在這裡多久了？
+how long|phr.|/ˌhaʊ ˈlɒŋ/|多久|How long have you lived here?|你住在這裡多久了？|/ˌhaʊ ˈlɔːŋ/
 have been to|phr.|/həv ˈbiːn tə/|去過|I've been to Japan.|我去過日本。
-so many|phr.|/ˌsəʊ ˈmeni/|這麼多|There are so many people.|人好多。
+so many|phr.|/ˌsəʊ ˈmeni/|這麼多|There are so many people.|人好多。|/ˌsoʊ ˈmeni/
 `,
   frames: [
-    { en: 'Have you ever ___?', zh: '你有沒有＿過？', opts: [['been to England', '去英格蘭'], ['tried English food', '吃英國食物'], ['seen snow', '看雪']] },
+    { en: 'Have you ever ___?', zh: '你有沒有＿？', opts: [['been to England', '去過英格蘭'], ['tried English food', '吃過英國食物'], ['seen snow', '看過雪']] },
     { en: "I've never ___.", zh: '我從來沒有＿。', opts: [['been abroad', '出過國'], ['eaten that', '吃過那個'], ['done that before', '做過那件事']] },
     { en: "I've studied English for ___.", zh: '我學英文學了＿。', opts: [['six months', '六個月'], ['three weeks', '三個星期'], ['a year', '一年']] },
   ],

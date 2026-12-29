@@ -21,6 +21,8 @@ export const US_SPELL = {
   colour: 'color', colours: 'colors', learnt: 'learned', theatre: 'theater', programme: 'program', travelling: 'traveling',
   travelled: 'traveled', grey: 'gray', organise: 'organize', organised: 'organized', apologise: 'apologize', recognise: 'recognize',
   cancelled: 'canceled', metre: 'meter', metres: 'meters', kilometre: 'kilometer', kilometres: 'kilometers', litre: 'liter', mum: 'mom',
+  apologised: 'apologized', apologises: 'apologizes', realises: 'realizes', organising: 'organizing', recognised: 'recognized',
+  favourites: 'favorites', centres: 'centers', neighbourhood: 'neighborhood', programmes: 'programs', cosy: 'cozy',
 };
 
 export const toUS = (text) => String(text || '').replace(/[A-Za-z]+/g, (m) => {
@@ -49,13 +51,24 @@ export function unitWords(unit) {
   return rows;
 }
 
+/** 字包代號 -> 字包裡的單字代號，依字包裡的順序。包含「=單字」這種在別處教過的字。 */
+export const PACK_IDS = {};
+
 function build() {
   const out = [];
   const seen = new Set();
   const add = (w) => { if (w.word && w.zh && !seen.has(w.id)) { seen.add(w.id); out.push(w); } };
   UNITS.forEach((u) => unitWords(u).forEach(add));
   for (const [level, text] of Object.entries(EXTRA_WORDS)) parseRows(text, { level }).forEach(add);
-  PACKS.forEach((p) => parseRows(p.words, { level: 'A1', pack: p.id }).forEach(add));
+  for (const p of PACKS) {
+    PACK_IDS[p.id] = [];
+    for (const row of p.words.trim().split('\n').filter(Boolean)) {
+      if (row.startsWith('=')) { PACK_IDS[p.id].push(row.slice(1)); continue; }
+      const [w] = parseRows(row, { level: 'A1', pack: p.id });
+      PACK_IDS[p.id].push(w.id);
+      add(w);
+    }
+  }
   return out;
 }
 
@@ -103,11 +116,20 @@ const IRREGULAR = {
   worse: 'bad', worst: 'bad', "can't": 'can', "won't": 'will', "don't": 'do', "doesn't": 'do', "didn't": 'do', "isn't": 'be',
   "aren't": 'be', "wasn't": 'be', "weren't": 'be', "haven't": 'have', "hasn't": 'have', "couldn't": 'could', "shouldn't": 'should',
   "wouldn't": 'would', "mustn't": 'must',
+  became: 'become', bit: 'bite', bitten: 'bite', blew: 'blow', blown: 'blow', burnt: 'burn', cost: 'cost', cut: 'cut', dealt: 'deal',
+  drawn: 'draw', drew: 'draw', dreamt: 'dream', drunk: 'drink', fed: 'feed', fought: 'fight', froze: 'freeze', frozen: 'freeze',
+  grown: 'grow', hid: 'hide', hidden: 'hide', hung: 'hang', laid: 'lay', led: 'lead', lent: 'lend', lit: 'light', lay: 'lie',
+  rang: 'ring', rung: 'ring', rode: 'ride', ridden: 'ride', rose: 'rise', risen: 'rise', shook: 'shake', shaken: 'shake',
+  shone: 'shine', shot: 'shoot', shown: 'show', shut: 'shut', smelt: 'smell', spelt: 'spell', stole: 'steal', stolen: 'steal',
+  stuck: 'stick', sung: 'sing', swum: 'swim', threw: 'throw', thrown: 'throw', tore: 'tear', torn: 'tear', woken: 'wake',
+  mice: 'mouse', people: 'person', knives: 'knife', wives: 'wife', shelves: 'shelf',
+  "i'm": 'i', "he's": 'he', "she's": 'she', "it's": 'it', "that's": 'that', "what's": 'what', "there's": 'there', "let's": 'let',
 };
 
 /** 一個字可能的原形，依可能性排列 */
 export function stems(token) {
-  const t = token.toLowerCase().replace(/[’‘]/g, "'").replace(/^[^a-z]+|[^a-z']+$/g, '').replace(/^'+|'+$/g, '');
+  // 頭尾的標點去掉，中間的連字號和重音字母（café）留著
+  const t = token.toLowerCase().replace(/[’‘]/g, "'").replace(/^[^\p{L}]+|[^\p{L}']+$/gu, '').replace(/^'+|'+$/g, '');
   const out = [t];
   const add = (x) => { if (x && x.length > 1 && !out.includes(x)) out.push(x); };
   if (IRREGULAR[t]) add(IRREGULAR[t]);
@@ -118,14 +140,15 @@ export function stems(token) {
   if (t.endsWith('ier')) add(t.slice(0, -3) + 'y');
   if (t.endsWith('iest')) add(t.slice(0, -4) + 'y');
   if (t.endsWith('ily')) add(t.slice(0, -3) + 'y');
-  for (const suf of ['es', 's', 'ed', 'd', 'ing', 'ly', 'er', 'est', 'r', 'st']) {
+  // 比較長的字根先試：ones 先試 one 再試 on，uses 先試 use 再試 us
+  for (const suf of ['s', 'es', 'd', 'ed', 'ing', 'ly', 'r', 'er', 'st', 'est']) {
     if (!t.endsWith(suf) || t.length - suf.length < 2) continue;
     const root = t.slice(0, -suf.length);
-    add(root);
     if (['ed', 'ing', 'er', 'est'].includes(suf)) {
-      add(root + 'e');
+      // 字根是「母音加一個子音」結尾時，原形多半有 e（using 是 use，不是 us），先試加 e 的
+      if (/[aeiou][^aeiouwxy]$/.test(root)) { add(root + 'e'); add(root); } else { add(root); add(root + 'e'); }
       if (/(.)\1$/.test(root)) add(root.slice(0, -1));
-    }
+    } else add(root);
   }
   return out;
 }
@@ -153,5 +176,8 @@ function wordIndex() {
 export function lookup(token) {
   const idx = wordIndex();
   for (const s of stems(token)) if (idx.has(s)) return idx.get(s);
+  // 有連字號的複合字（five-minute）整個查不到時，查最後一段
+  const parts = stems(token)[0].split('-');
+  if (parts.length > 1) for (const s of stems(parts[parts.length - 1])) if (idx.has(s)) return idx.get(s);
   return null;
 }

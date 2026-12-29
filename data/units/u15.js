@@ -23,13 +23,13 @@ export default {
   words: `
 pound|n.|/paʊnd/|英鎊|It's ten pounds.|十英鎊。
 single|n./adj.|/ˈsɪŋɡəl/|單程票；單一的|A single to Oxford, please.|一張到牛津的單程票。
-return|n./v.|/rɪˈtɜːn/|來回票；返回|A return is twenty pounds.|來回票二十鎊。
+return|n./v.|/rɪˈtɜːn/|來回票；返回|A return is twenty pounds.|來回票二十鎊。|/rɪˈtɜːrn/
 train|n.|/treɪn/|火車|The next train is at three.|下一班火車是三點。
-platform|n.|/ˈplætfɔːm/|月台|It leaves from platform two.|它從第二月台出發。
+platform|n.|/ˈplætfɔːm/|月台|It leaves from platform two.|它從第二月台出發。|/ˈplætfɔːrm/
 leave|v.|/liːv/|離開、出發|The train leaves at ten.|火車十點開。
 next|adj.|/nekst/|下一個|What time is the next bus?|下一班公車是幾點？
-altogether|adv.|/ˌɔːltəˈɡeðə/|總共|That's thirty pounds altogether.|總共三十鎊。
-quarter|n.|/ˈkwɔːtə/|四分之一、十五分鐘|It's quarter past three.|現在三點十五分。
+altogether|adv.|/ˌɔːltəˈɡeðə/|總共|That's thirty pounds altogether.|總共三十鎊。|/ˌɔːltəˈɡeðər/
+quarter|n.|/ˈkwɔːtə/|四分之一、十五分鐘|It's quarter past three.|現在三點十五分。|/ˈkwɔːrtər/
 hundred|num.|/ˈhʌndrəd/|一百|It costs two hundred pounds.|要兩百鎊。
 date|n.|/deɪt/|日期|What's the date today?|今天幾月幾號？
 how much|phr.|/ˌhaʊ ˈmʌtʃ/|多少錢、多少|How much is it?|這個多少錢？

@@ -22,17 +22,17 @@ export default {
   gist: { q: 'B 住的地方怎麼樣？', opts: ['又大又吵', '小而安靜', '離車站很遠'], a: 1 },
   words: `
 flat|n.|/flæt/|公寓（英式）|I live in a small flat.|我住在一間小公寓。
-supermarket|n.|/ˈsuːpəmɑːkɪt/|超市|Is there a supermarket near here?|這附近有超市嗎？
-opposite|prep.|/ˈɒpəzɪt/|在…對面|The bank is opposite the station.|銀行在車站對面。
+supermarket|n.|/ˈsuːpəmɑːkɪt/|超市|Is there a supermarket near here?|這附近有超市嗎？|/ˈsuːpərmɑːrkɪt/
+opposite|prep.|/ˈɒpəzɪt/|在…對面|The bank is opposite the station.|銀行在車站對面。|/ˈɑːpəzɪt/
 building|n.|/ˈbɪldɪŋ/|建築物、大樓|It's a tall building.|那是一棟高樓。
 bedroom|n.|/ˈbedruːm/|臥室|There are two bedrooms.|有兩間臥室。
 kitchen|n.|/ˈkɪtʃɪn/|廚房|The kitchen is small.|廚房很小。
-bathroom|n.|/ˈbɑːθruːm/|浴室|Where is the bathroom?|浴室在哪裡？
+bathroom|n.|/ˈbɑːθruːm/|浴室|Where is the bathroom?|浴室在哪裡？|/ˈbæθruːm/
 lift|n.|/lɪft/|電梯（英式）|There isn't a lift.|沒有電梯。
-stairs|n.|/steəz/|樓梯|I use the stairs.|我走樓梯。
-near|prep.|/nɪə/|在…附近|I live near the station.|我住在車站附近。
+stairs|n.|/steəz/|樓梯|I use the stairs.|我走樓梯。|/sterz/
+near|prep.|/nɪə/|在…附近|I live near the station.|我住在車站附近。|/nɪr/
 between|prep.|/bɪˈtwiːn/|在…之間|It's between the bank and the café.|它在銀行和咖啡館之間。
-there is|phr.|/ðeər ɪz/|有（某個東西）|There's a park near my flat.|我的公寓附近有一座公園。
+there is|phr.|/ðeər ɪz/|有（某個東西）|There's a park near my flat.|我的公寓附近有一座公園。|/ðer ɪz/
 `,
   frames: [
     { en: 'I live in ___.', zh: '我住在＿。', opts: [['a small flat', '一間小公寓'], ['a house', '一棟房子'], ['the city centre', '市中心']] },

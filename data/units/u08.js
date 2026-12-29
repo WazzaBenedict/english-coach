@@ -20,7 +20,7 @@ export default {
   ],
   gist: { q: 'B 上個週末做了什麼？', opts: ['待在家', '去爬山', '去上班'], a: 1 },
   words: `
-beautiful|adj.|/ˈbjuːtɪfl/|美麗的|It's a beautiful day.|今天天氣真好。
+beautiful|adj.|/ˈbjuːtɪfəl/|美麗的|It's a beautiful day.|今天天氣真好。
 weather|n.|/ˈweðə/|天氣|How is the weather today?|今天天氣如何？|/ˈweðər/
 hot|adj.|/hɒt/|熱的|It is hot today.|今天很熱。|/hɑːt/
 cold|adj.|/kəʊld/|冷的|The water is cold.|水很冷。|/koʊld/
@@ -34,7 +34,7 @@ maybe|adv.|/ˈmeɪbi/|也許|Maybe we can meet next week.|也許我們下週可�
 home|n.|/həʊm/|家|I am going home.|我要回家了。|/hoʊm/
 tired|adj.|/ˈtaɪəd/|累的|I am very tired.|我非常累。|/ˈtaɪərd/
 happy|adj.|/ˈhæpi/|開心的|I am happy to see you.|很高興見到你。
-hour|n.|/ˈaʊə/|小時|We walked for three hours.|我們走了三個小時。
+hour|n.|/ˈaʊə/|小時|We walked for three hours.|我們走了三個小時。|/ˈaʊər/
 `,
   frames: [
     { en: 'I went ___ with my friends.', zh: '我和朋友去＿。', opts: [['hiking', '爬山'], ['shopping', '購物'], ['swimming', '游泳']] },

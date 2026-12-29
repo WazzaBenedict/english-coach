@@ -21,18 +21,18 @@ export default {
   ],
   gist: { q: 'B 去年夏天去了哪裡？', opts: ['英格蘭', '日本', '沒有出門'], a: 1 },
   words: `
-summer|n.|/ˈsʌmə/|夏天|I went to Japan last summer.|我去年夏天去了日本。
-holiday|n.|/ˈhɒlədeɪ/|假期（英式）|We went on holiday in July.|我們七月去度假。
+summer|n.|/ˈsʌmə/|夏天|I went to Japan last summer.|我去年夏天去了日本。|/ˈsʌmər/
+holiday|n.|/ˈhɒlədeɪ/|假期（英式）|We went on holiday in July.|我們七月去度假。|/ˈhɑːlədeɪ/
 fly|v.|/flaɪ/|搭飛機、飛|I flew from Taipei.|我從台北搭飛機。
 rain|v./n.|/reɪn/|下雨；雨|It didn't rain.|沒有下雨。
 present|n.|/ˈprezənt/|禮物|I bought a present for my mother.|我買了禮物給媽媽。
 museum|n.|/mjuːˈziːəm/|博物館|We visited a museum.|我們參觀了博物館。
 trip|n.|/trɪp/|旅行|How was your trip?|你的旅行如何？
-first|adv.|/fɜːst/|首先|First we visited Tokyo.|我們先去了東京。
+first|adv./adj.|/fɜːst/|首先；第一（個）|First we visited Tokyo.|我們先去了東京。|/fɜːrst/
 then|adv.|/ðen/|然後|Then we took a train.|然後我們搭了火車。
 finally|adv.|/ˈfaɪnəli/|最後|Finally, we went home.|最後，我們回家了。
-ago|adv.|/əˈɡəʊ/|…以前|I came here two years ago.|我兩年前來這裡。
-anywhere|adv.|/ˈeniweə/|任何地方|Did you go anywhere?|你有去哪裡嗎？
+ago|adv.|/əˈɡəʊ/|…以前|I came here two years ago.|我兩年前來這裡。|/əˈɡoʊ/
+anywhere|adv.|/ˈeniweə/|任何地方|Did you go anywhere?|你有去哪裡嗎？|/ˈeniwer/
 `,
   frames: [
     { en: 'I went to ___ last year.', zh: '我去年去了＿。', opts: [['Japan', '日本'], ['Korea', '韓國'], ['the beach', '海邊']] },

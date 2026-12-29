@@ -21,15 +21,15 @@ export default {
   ],
   gist: { q: 'B 覺得新主管怎麼樣？', opts: ['很兇', '友善又有耐心', '不認識'], a: 1 },
   words: `
-manager|n.|/ˈmænɪdʒə/|主管、經理|My manager is very kind.|我的主管人很好。
+manager|n.|/ˈmænɪdʒə/|主管、經理|My manager is very kind.|我的主管人很好。|/ˈmænɪdʒər/
 friendly|adj.|/ˈfrendli/|友善的|She's really friendly.|她真的很友善。
 patient|adj.|/ˈpeɪʃənt/|有耐心的|Please be patient.|請有耐心。
 tall|adj.|/tɔːl/|高的|He's very tall.|他很高。
-short|adj.|/ʃɔːt/|短的、矮的|She's got short hair.|她留著短髮。
-hair|n.|/heə/|頭髮|He's got dark hair.|他的頭髮是深色的。
+short|adj.|/ʃɔːt/|短的、矮的|She's got short hair.|她留著短髮。|/ʃɔːrt/
+hair|n.|/heə/|頭髮|He's got dark hair.|他的頭髮是深色的。|/her/
 young|adj.|/jʌŋ/|年輕的|She's younger than me.|她比我年輕。
-better|adj.|/ˈbetə/|比較好的|This one is better.|這個比較好。
-worse|adj.|/wɜːs/|比較差的|The weather is worse today.|今天天氣比較差。
+better|adj.|/ˈbetə/|比較好的|This one is better.|這個比較好。|/ˈbetər/
+worse|adj.|/wɜːs/|比較差的|The weather is worse today.|今天天氣比較差。|/wɜːrs/
 funny|adj.|/ˈfʌni/|風趣的、好笑的|He's very funny.|他很風趣。
 look like|phr.|/ˈlʊk laɪk/|看起來像、長得|What does she look like?|她長什麼樣子？
 a bit|phr.|/ə ˈbɪt/|有一點|I'm a bit tired.|我有點累。

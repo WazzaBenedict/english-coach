@@ -16,15 +16,15 @@ import { weakPairs } from './practice.js';
 
 export const APP_VERSION = '4.0.0';
 const TEST_SENTENCE = 'Could you speak a little slower, please?';
-const stat = (ico, value, label) => h('div.stat', icon(ico), h('b', String(value)), h('span', label));
+const stat = (ico, value, label, unit) => h('div.stat', icon(ico), h('b', String(value), unit ? [' ', h('small', unit)] : null), h('span', label));
 
 function summaryStats() {
   const t = totals();
   return h('div.stats.four',
     stat('flame', streak(), '連續天數'),
     stat('calendar-days', t.days, '練習天數'),
-    stat('clock', t.minutes < 60 ? `${t.minutes} 分` : `${(t.minutes / 60).toFixed(1)} 時`, '累計學習時間'),
-    stat('graduation-cap', `${Math.min(S.lessonN || 0, TOTAL_LESSONS)} / ${TOTAL_LESSONS}`, '完成課數'));
+    stat('clock', t.minutes < 60 ? t.minutes : (t.minutes / 60).toFixed(1), '累計學習時間', t.minutes < 60 ? '分' : '時'),
+    stat('graduation-cap', Math.min(S.lessonN || 0, TOTAL_LESSONS), '完成課數', `/ ${TOTAL_LESSONS}`));
 }
 
 // ---------- 我的 ----------

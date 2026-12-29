@@ -26,14 +26,14 @@ time|n.|/taɪm/|時間|What time is it?|現在幾點？
 read|v.|/riːd/|讀|I read a book every week.|我每週讀一本書。
 travel|v./n.|/ˈtrævəl/|旅行|I love to travel.|我熱愛旅行。
 play|v.|/pleɪ/|玩、打（球）|Do you play any sports?|你有做什麼運動嗎？
-sport|n.|/spɔːt/|運動|My favourite sport is swimming.|我最喜歡的運動是游泳。
+sport|n.|/spɔːt/|運動|My favourite sport is swimming.|我最喜歡的運動是游泳。|/spɔːrt/
 go|v.|/ɡəʊ/|去|I go to work by bus.|我搭公車去上班。|/ɡoʊ/
 swim|v.|/swɪm/|游泳|I go swimming twice a week.|我一週游泳兩次。
 week|n.|/wiːk/|星期、週|I study five days a week.|我一週讀五天。
 start|v.|/stɑːt/|開始|The class starts at nine.|課九點開始。|/stɑːrt/
 want|v.|/wɒnt/|想要|I want a cup of coffee.|我想要一杯咖啡。|/wɑːnt/
 people|n.|/ˈpiːpəl/|人們|Many people live here.|很多人住在這裡。
-other|adj.|/ˈʌðə/|其他的|I want to visit other countries.|我想去其他國家看看。
+other|adj.|/ˈʌðə/|其他的|I want to visit other countries.|我想去其他國家看看。|/ˈʌðər/
 country|n.|/ˈkʌntri/|國家|Which country are you from?|你來自哪個國家？
 `,
   frames: [

@@ -22,17 +22,17 @@ export default {
   gist: { q: 'B 星期天做了什麼？', opts: ['去上班', '待在家看電影', '去旅行'], a: 1 },
   words: `
 weekend|n.|/ˌwiːkˈend/|週末|How was your weekend?|你的週末過得如何？
-grandparents|n.|/ˈɡrænpeərənts/|祖父母|I visited my grandparents.|我去看了祖父母。
+grandparents|n.|/ˈɡrænpeərənts/|祖父母|I visited my grandparents.|我去看了祖父母。|/ˈɡrænperənts/
 cook|v.|/kʊk/|煮、烹飪|We cooked lunch together.|我們一起煮了午餐。
 lunch|n.|/lʌntʃ/|午餐|What did you have for lunch?|你午餐吃了什麼？
 stay|v.|/steɪ/|停留、待|I stayed at home.|我待在家。
-watch|v.|/wɒtʃ/|觀看|I watched a film.|我看了一部電影。
+watch|v.|/wɒtʃ/|觀看|I watched a film.|我看了一部電影。|/wɑːtʃ/
 film|n.|/fɪlm/|電影（英式）|It's a good film.|那是一部好電影。
 subtitles|n.|/ˈsʌbtaɪtəlz/|字幕|I turned on the subtitles.|我開了字幕。
-last|adj.|/lɑːst/|上一個|I saw him last week.|我上星期見過他。
+last|adj.|/lɑːst/|上一個；最後的|I saw him last week.|我上星期見過他。|/læst/
 great|adj.|/ɡreɪt/|很棒的|It was great.|很棒。
-turn on|phr.|/ˌtɜːn ˈɒn/|打開（電器、功能）|Can you turn on the light?|你可以開燈嗎？
-a lot|phr.|/ə ˈlɒt/|很多|We talked a lot.|我們聊了很多。
+turn on|phr.|/ˌtɜːn ˈɒn/|打開（電器、功能）|Can you turn on the light?|你可以開燈嗎？|/ˌtɜːrn ˈɑːn/
+a lot|phr.|/ə ˈlɒt/|很多|We talked a lot.|我們聊了很多。|/ə ˈlɑːt/
 `,
   frames: [
     { en: 'Last weekend, I ___.', zh: '上個週末，我＿。', opts: [['visited my family', '去看了家人'], ['stayed at home', '待在家'], ['watched a film', '看了一部電影'], ['cooked dinner', '煮了晚餐']] },

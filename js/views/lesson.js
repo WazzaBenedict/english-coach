@@ -7,7 +7,7 @@ import { toast } from '../ui/sheet.js';
 import { flushStudyTime } from '../ui/activity.js';
 import { S, streak, todayLog } from '../core/store.js';
 import { wordStats } from '../core/srs.js';
-import { TOTAL_LESSONS, lessonContent, lessonTypes, miniTypes, lessonState, saveLessonStep, finishLesson, lessonTitle } from '../core/course.js';
+import { BOOKS, PER_UNIT, lessonContent, lessonTypes, miniTypes, lessonState, saveLessonStep, finishLesson, lessonTitle } from '../core/course.js';
 import { logStep } from '../core/answers.js';
 import { STEPS } from './steps.js';
 
@@ -18,8 +18,10 @@ function finishView({ n, c, types, mini, redo }) {
   const ws = wordStats();
   const minutes = Math.max(1, Math.round((todayLog().sec || 0) / 60));
   const unitDone = !mini && c.mode === 'integrate';
-  const bookDone = unitDone && !redo && (n === 48 || n === 96 || n === TOTAL_LESSONS);
-  const title = mini ? '今天的 5 分鐘完成了' : bookDone ? `第 ${n / 48} 冊完成！` : unitDone ? `單元 ${c.u + 1} 完成！` : redo ? '重上完成' : `第 ${n} 課完成`;
+  // 這一課是不是某一冊的最後一課
+  const book = unitDone && !redo ? BOOKS.find((b) => b.to * PER_UNIT === n) : null;
+  const bookDone = !!book;
+  const title = mini ? '今天的 5 分鐘完成了' : book ? `${book.title}完成！` : unitDone ? `單元 ${c.u + 1} 完成！` : redo ? '重上完成' : `第 ${n} 課完成`;
   const text = mini ? '忙的日子也沒有中斷，這比偶爾念很久更有用。'
     : unitDone ? `「${c.unit.title}」的四堂課都上完了。${c.unit.cando}`
       : `你做完了 ${types.length} 個練習。${c.mode === 'learn' ? '今天的句子已經加入複習卡，明天開始出現。' : ''}`;
@@ -28,7 +30,7 @@ function finishView({ n, c, types, mini, redo }) {
     h('div.burst', icon(bookDone ? 'trophy' : unitDone ? 'award' : 'party-popper')),
     h('h1', { tabindex: '-1' }, title),
     h('p.muted', text),
-    h('div.stats', stat('flame', streak(), '天', '連續學習'), stat('clock', minutes, '分', '今天的學習時間'), stat('layers', ws.learned, '字', '已學單字')),
+    h('div.stats', stat('flame', streak(), '天', '連續學習'), stat('clock', minutes, '分', '今天學習'), stat('layers', ws.learned, '字', '已學單字')),
     hasNext ? h('p.small.muted', `下一課：${lessonTitle(n + 1)}`) : null,
     h('div.acts',
       linkBtn('回首頁', '#/', { kind: 'primary', size: 'lg', block: true }),

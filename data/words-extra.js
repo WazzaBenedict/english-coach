@@ -56,7 +56,6 @@ hobby|n.|/ˈhɒbi/|嗜好|My hobby is photography.|我的嗜好是攝影。|/ˈh
 language|n.|/ˈlæŋɡwɪdʒ/|語言|English is a useful language.|英文是有用的語言。
 ticket|n.|/ˈtɪkɪt/|票|I need two tickets.|我需要兩張票。
 luggage|n.|/ˈlʌɡɪdʒ/|行李|Where can I get my luggage?|我在哪裡領行李？
-receipt|n.|/rɪˈsiːt/|收據|Can I have a receipt?|可以給我收據嗎？
 direction|n.|/daɪˈrekʃən/|方向|Can you give me directions?|你可以告訴我怎麼走嗎？|/dəˈrekʃən/
 neighbour|n.|/ˈneɪbə/|鄰居|My neighbour is very kind.|我的鄰居人很好。|/ˈneɪbər/
 meeting|n.|/ˈmiːtɪŋ/|會議|I have a meeting at ten.|我十點有會議。
@@ -94,7 +93,7 @@ realise|v.|/ˈriːəlaɪz/|發覺、了解到|I realised I was wrong.|我發覺�
 recommend|v.|/ˌrekəˈmend/|推薦|Can you recommend a good restaurant?|你可以推薦好餐廳嗎？
 require|v.|/rɪˈkwaɪə/|需要、要求|This job requires experience.|這份工作需要經驗。|/rɪˈkwaɪər/
 solve|v.|/sɒlv/|解決|We solved the problem together.|我們一起解決了問題。|/sɑːlv/
-suggest|v.|/səɡˈdʒest/|建議|I suggest taking a taxi.|我建議搭計程車。
+suggest|v.|/səˈdʒest/|建議|I suggest taking a taxi.|我建議搭計程車。|/səɡˈdʒest/
 support|v./n.|/səˈpɔːt/|支持|My family supports my decision.|我的家人支持我的決定。|/səˈpɔːrt/
 disadvantage|n.|/ˌdɪsədˈvɑːntɪdʒ/|缺點|The main disadvantage is the noise.|主要的缺點是噪音。|/ˌdɪsədˈvæntɪdʒ/
 attitude|n.|/ˈætɪtjuːd/|態度|He has a positive attitude.|他的態度很正面。|/ˈætɪtuːd/

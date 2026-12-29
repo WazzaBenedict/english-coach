@@ -25,17 +25,17 @@ Saturday|n.|/ˈsætədeɪ/|星期六|Are you free this Saturday?|你這個星期
 together|adv.|/təˈɡeðə/|一起|Let's have lunch together.|我們一起吃午餐吧。|/təˈɡeðər/
 tomorrow|n./adv.|/təˈmɒrəʊ/|明天|I will call you tomorrow.|我明天打給你。|/təˈmɑːroʊ/
 morning|n.|/ˈmɔːnɪŋ/|早上|Good morning!|早安！|/ˈmɔːrnɪŋ/
-o'clock|adv.|/əˈklɒk/|…點鐘|How about six o'clock?|六點如何？
+o'clock|adv.|/əˈklɒk/|…點鐘|How about six o'clock?|六點如何？|/əˈklɑːk/
 sound|v.|/saʊnd/|聽起來|That sounds great.|聽起來很棒。
 how about|phr.|/ˈhaʊ əbaʊt/|…怎麼樣？|How about twelve thirty?|十二點半如何？
 fine|adj.|/faɪn/|可以的、很好的|Twelve thirty is fine.|十二點半可以。
 Sunday|n.|/ˈsʌndeɪ/|星期日|See you on Sunday.|星期日見。
-restaurant|n.|/ˈrestrɒnt/|餐廳|The restaurant is near the station.|餐廳在車站附近。
+restaurant|n.|/ˈrestrɒnt/|餐廳|The restaurant is near the station.|餐廳在車站附近。|/ˈrestrɑːnt/
 let's|phr.|/lets/|我們…吧|Let's meet at the coffee shop.|我們在咖啡店見吧。
-coffee|n.|/ˈkɒfi/|咖啡|A coffee, please.|一杯咖啡，謝謝。
-shop|n.|/ʃɒp/|商店|The shop is closed.|那家店關了。
+coffee|n.|/ˈkɒfi/|咖啡|A coffee, please.|一杯咖啡，謝謝。|/ˈkɔːfi/
+shop|n.|/ʃɒp/|商店|The shop is closed.|那家店關了。|/ʃɑːp/
 text|v./n.|/tekst/|傳訊息、簡訊|Could you text me the address?|你可以把地址傳給我嗎？
-after|prep.|/ˈɑːftə/|在…之後|After lunch, we will go for a walk.|午餐後我們會去散步。
+after|prep.|/ˈɑːftə/|在…之後|After lunch, we will go for a walk.|午餐後我們會去散步。|/ˈæftər/
 `,
   frames: [
     { en: 'Are you free ___?', zh: '你＿有空嗎？', opts: [['this Saturday', '這個星期六'], ['tomorrow evening', '明天晚上'], ['next week', '下星期']] },

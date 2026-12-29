@@ -22,18 +22,18 @@ export default {
   gist: { q: 'B 怎麼了？', opts: ['腳受傷', '喉嚨痛和頭痛', '牙痛'], a: 1 },
   words: `
 problem|n.|/ˈprɒbləm/|問題、麻煩|No problem.|沒問題。|/ˈprɑːbləm/
-sore throat|n.|/ˌsɔː ˈθrəʊt/|喉嚨痛|I have a sore throat.|我喉嚨痛。
+sore throat|n.|/ˌsɔː ˈθrəʊt/|喉嚨痛|I have a sore throat.|我喉嚨痛。|/ˌsɔːr ˈθroʊt/
 headache|n.|/ˈhedeɪk/|頭痛|I have a headache.|我頭痛。
 symptom|n.|/ˈsɪmptəm/|症狀|What are your symptoms?|你有哪些症狀？
-doctor|n.|/ˈdɒktə/|醫生|I need to see a doctor.|我需要看醫生。
-fever|n.|/ˈfiːvə/|發燒|Do you have a fever?|你有發燒嗎？
+doctor|n.|/ˈdɒktə/|醫生|I need to see a doctor.|我需要看醫生。|/ˈdɑːktər/
+fever|n.|/ˈfiːvə/|發燒|Do you have a fever?|你有發燒嗎？|/ˈfiːvər/
 feel|v.|/fiːl/|覺得、感覺|I feel very tired.|我覺得很累。
-also|adv.|/ˈɔːlsəʊ/|也|I also like tea.|我也喜歡茶。
-a little|phr.|/ə ˈlɪtl/|一點點|I speak a little English.|我會說一點英文。
+also|adv.|/ˈɔːlsəʊ/|也|I also like tea.|我也喜歡茶。|/ˈɔːlsoʊ/
+a little|phr.|/ə ˈlɪtəl/|一點點|I speak a little English.|我會說一點英文。
 ill|adj.|/ɪl/|生病的|I have been ill for three days.|我已經病了三天。
 medicine|n.|/ˈmedsən/|藥|Take this medicine twice a day.|這個藥一天吃兩次。|/ˈmedɪsən/
 meal|n.|/miːl/|一餐|Take it after meals.|飯後服用。
-cough|n./v.|/kɒf/|咳嗽|I have a cough.|我咳嗽。
+cough|n./v.|/kɒf/|咳嗽|I have a cough.|我咳嗽。|/kɔːf/
 sick|adj.|/sɪk/|生病的、想吐的|I feel sick.|我覺得不舒服。
 give|v.|/ɡɪv/|給|Please give me the menu.|請給我菜單。
 `,

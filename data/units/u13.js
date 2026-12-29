@@ -21,18 +21,18 @@ export default {
   ],
   gist: { q: '他們在聊什麼？', opts: ['工作', '家人', '天氣'], a: 1 },
   words: `
-brother|n.|/ˈbrʌðə/|兄弟|I've got one brother.|我有一個兄弟。
-sister|n.|/ˈsɪstə/|姊妹|My sister is a nurse.|我的姊姊是護理師。
-mother|n.|/ˈmʌðə/|媽媽|This is my mother.|這是我媽媽。
-father|n.|/ˈfɑːðə/|爸爸|My father is a driver.|我爸爸是司機。
-parents|n.|/ˈpeərənts/|父母|I live with my parents.|我和爸媽住在一起。
+brother|n.|/ˈbrʌðə/|兄弟|I've got one brother.|我有一個兄弟。|/ˈbrʌðər/
+sister|n.|/ˈsɪstə/|姊妹|My sister is a nurse.|我的姊姊是護理師。|/ˈsɪstər/
+mother|n.|/ˈmʌðə/|媽媽|This is my mother.|這是我媽媽。|/ˈmʌðər/
+father|n.|/ˈfɑːðə/|爸爸|My father is a driver.|我爸爸是司機。|/ˈfɑːðər/
+parents|n.|/ˈpeərənts/|父母|I live with my parents.|我和爸媽住在一起。|/ˈperənts/
 children|n.|/ˈtʃɪldrən/|孩子們|They have two children.|他們有兩個孩子。
 married|adj.|/ˈmærid/|已婚的|Are you married?|你結婚了嗎？
 husband|n.|/ˈhʌzbənd/|丈夫|Her husband is a teacher.|她的先生是老師。
 wife|n.|/waɪf/|妻子|His wife works in a bank.|他的太太在銀行工作。
-photo|n.|/ˈfəʊtəʊ/|照片|Is this your family in the photo?|照片裡是你的家人嗎？
-hospital|n.|/ˈhɒspɪtəl/|醫院|She works in a hospital.|她在醫院工作。
-have got|phr.|/hæv ˈɡɒt/|有（英式）|I've got one sister.|我有一個姊姊。
+photo|n.|/ˈfəʊtəʊ/|照片|Is this your family in the photo?|照片裡是你的家人嗎？|/ˈfoʊtoʊ/
+hospital|n.|/ˈhɒspɪtəl/|醫院|She works in a hospital.|她在醫院工作。|/ˈhɑːspɪtəl/
+have got|phr.|/hæv ˈɡɒt/|有（英式）|I've got one sister.|我有一個姊姊。|/hæv ˈɡɑːt/
 `,
   frames: [
     { en: "I've got ___.", zh: '我有＿。', opts: [['one sister', '一個姊妹'], ['two brothers', '兩個兄弟'], ['a big family', '一個大家庭']] },

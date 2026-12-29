@@ -38,15 +38,49 @@ const VERSION = '${version}';
 const CACHE = 'english-coach-' + VERSION;
 const FILES = ${JSON.stringify(files)};
 
+// ---------- 從第三版（含）以前升級 ----------
+// 舊版的離線程式每次都先連網路，中間又隔著瀏覽器自己的快取，換版的那幾分鐘可能拿到新舊混在一起的檔案。
+// 所以看到舊版留下的快取（名字像 english-coach-v5）時不等使用者按「更新」：
+// 檔案下載好就直接接手，並把還停在舊版畫面的分頁重新載入。
+const LEGACY = /^english-coach-v\\d+$/;
+const hasLegacy = (keys) => keys.some((k) => LEGACY.test(k));
+const fresh = new Set();   // 已經是新版畫面的分頁，不用重新載入
+
+/** 問一個分頁「你是新版的畫面嗎」。新版的 js/boot.js 會馬上回答；舊版不會，等 3 秒就不等了。 */
+const hello = (client) => new Promise((resolve) => {
+  const ch = new MessageChannel();
+  const timer = setTimeout(resolve, 3000);
+  ch.port1.onmessage = () => { clearTimeout(timer); fresh.add(client.id); resolve(); };
+  client.postMessage({ type: 'hello' }, [ch.port2]);
+});
+
 self.addEventListener('install', (e) => {
-  // cache: 'reload' 會略過瀏覽器的 HTTP 快取，確保拿到的是伺服器上最新的檔案
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))));
+  e.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    // cache: 'reload' 會略過瀏覽器的 HTTP 快取，確保拿到的是伺服器上最新的檔案
+    await cache.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })));
+    if (!hasLegacy(await caches.keys())) return;
+    const pages = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    await Promise.all(pages.map(hello));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k.startsWith('english-coach-') && k !== CACHE).map((k) => caches.delete(k))))
-    .then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k.startsWith('english-coach-') && k !== CACHE).map((k) => caches.delete(k)));
+    await self.clients.claim();
+    if (!hasLegacy(keys)) return;
+    for (const page of await self.clients.matchAll({ type: 'window' })) {
+      if (fresh.has(page.id) || !page.navigate) continue;
+      // 網址去掉 # 之後的部分，瀏覽器才會真的重新載入（只差 # 的話它只會捲動畫面）。
+      // 不等它載入完：新的畫面要等這裡結束才拿得到檔案。
+      const url = new URL(page.url);
+      url.hash = '';
+      try { page.navigate(url.href).catch(() => {}); } catch { /* 舊的 Safari 不支援，下次開啟 App 就會是新版 */ }
+    }
+  })());
 });
 
 self.addEventListener('message', (e) => {
@@ -58,8 +92,9 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   // 只處理 App 自己的檔案。同步用的 GitHub API 一律直接連網路。
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  const fromCache = e.request.mode === 'navigate' ? caches.match('index.html') : caches.match(e.request, { ignoreSearch: true });
-  e.respondWith(fromCache.then((hit) => hit || fetch(e.request)));
+  // 只從這一版自己的快取拿。新版在背景下載的時候，裝置上會同時有兩版的快取，不能拿錯。
+  const wanted = e.request.mode === 'navigate' ? 'index.html' : e.request;
+  e.respondWith(caches.open(CACHE).then((c) => c.match(wanted, { ignoreSearch: true })).then((hit) => hit || fetch(e.request)));
 });
 `;
 }

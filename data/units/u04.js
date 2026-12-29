@@ -22,10 +22,10 @@ export default {
   gist: { q: '這段對話發生在哪裡？', opts: ['餐廳', '車站', '飯店'], a: 0 },
   words: `
 ready|adj.|/ˈredi/|準備好的|Are you ready to order?|可以點餐了嗎？
-order|v./n.|/ˈɔːdə/|點餐、訂單|I'd like to order now.|我想現在點餐。
+order|v./n.|/ˈɔːdə/|點餐、訂單|I'd like to order now.|我想現在點餐。|/ˈɔːrdər/
 chicken|n.|/ˈtʃɪkɪn/|雞肉|I'd like the chicken sandwich.|我想要雞肉三明治。
-sandwich|n.|/ˈsænwɪdʒ/|三明治|A cheese sandwich, please.|一個起司三明治，謝謝。
-chips|n.|/tʃɪps/|薯條（英式說法）|Would you like chips or salad?|要薯條還是沙拉？
+sandwich|n.|/ˈsænwɪdʒ/|三明治|A cheese sandwich, please.|一個起司三明治，謝謝。|/ˈsænwɪtʃ/
+chips|n.|/tʃɪps/|薯條（英式說法）；晶片|Would you like chips or salad?|要薯條還是沙拉？
 salad|n.|/ˈsæləd/|沙拉|Salad, please.|沙拉，謝謝。
 drink|v./n.|/drɪŋk/|喝；飲料|Would you like a drink?|你想喝點什麼嗎？
 water|n.|/ˈwɔːtə/|水|Can I have some water?|可以給我一些水嗎？|/ˈwɔːtər/
@@ -34,7 +34,7 @@ food|n.|/fuːd/|食物|The food is delicious.|這食物很好吃。
 eat|v.|/iːt/|吃|What do you want to eat?|你想吃什麼？
 take away|phr.|/ˈteɪk əweɪ/|外帶|Eat in or take away?|內用還是外帶？
 pay|v.|/peɪ/|付錢|Can I pay by card?|我可以刷卡嗎？
-card|n.|/kɑːd/|卡片、信用卡|Can I pay by card?|我可以刷卡嗎？
+card|n.|/kɑːd/|卡片、信用卡|Can I pay by card?|我可以刷卡嗎？|/kɑːrd/
 sure|adj.|/ʃɔː/|確定的|Are you sure?|你確定嗎？|/ʃʊr/
 `,
   frames: [

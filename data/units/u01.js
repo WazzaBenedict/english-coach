@@ -23,10 +23,10 @@ export default {
 nice|adj.|/naɪs/|好的、令人愉快的|Nice to meet you.|很高興認識你。
 meet|v.|/miːt/|見面、認識|Nice to meet you.|很高興認識你。
 name|n.|/neɪm/|名字|My name is Alex.|我的名字是 Alex。
-where|adv.|/weə/|哪裡|Where are you from?|你來自哪裡？
-from|prep.|/frɒm/|從、來自|I'm from Taiwan.|我來自台灣。
+where|adv.|/weə/|哪裡|Where are you from?|你來自哪裡？|/wer/
+from|prep.|/frɒm/|從、來自|I'm from Taiwan.|我來自台灣。|/frʌm/
 work|v./n.|/wɜːk/|工作|I work in an office.|我在辦公室工作。|/wɜːrk/
-office|n.|/ˈɒfɪs/|辦公室|I work in an office.|我在辦公室上班。
+office|n.|/ˈɒfɪs/|辦公室|I work in an office.|我在辦公室上班。|/ˈɔːfɪs/
 learn|v.|/lɜːn/|學習|I am learning English.|我正在學英文。|/lɜːrn/
 English|n.|/ˈɪŋɡlɪʃ/|英文|Your English is good!|你的英文很好！
 now|adv.|/naʊ/|現在|I'm learning English now.|我現在正在學英文。

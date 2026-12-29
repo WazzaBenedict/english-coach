@@ -21,17 +21,17 @@ export default {
   ],
   gist: { q: '這兩個人是什麼關係？', opts: ['第一次見面', '之前見過面', '家人'], a: 1 },
   words: `
-really|adv.|/ˈrɪəli/|真的（表示有興趣）|Really? That's great.|真的嗎？太好了。
-project|n.|/ˈprɒdʒekt/|專案、計畫|I'm working on a new project.|我在做一個新專案。
+really|adv.|/ˈrɪəli/|真的（表示有興趣）|Really? That's great.|真的嗎？太好了。|/ˈriːəli/
+project|n.|/ˈprɒdʒekt/|專案、計畫|I'm working on a new project.|我在做一個新專案。|/ˈprɑːdʒekt/
 diary|n.|/ˈdaɪəri/|行事曆、日記（英式）|I'll check my diary.|我查一下行事曆。
 soon|adv.|/suːn/|很快|See you soon!|再見！
 anyway|adv.|/ˈeniweɪ/|總之、反正|Anyway, I have to go.|總之，我得走了。
-at the moment|phr.|/ət ðə ˈməʊmənt/|目前、最近|I'm busy at the moment.|我最近很忙。
+at the moment|phr.|/ət ðə ˈməʊmənt/|目前、最近|I'm busy at the moment.|我最近很忙。|/ət ðə ˈmoʊmənt/
 I think|phr.|/aɪ ˈθɪŋk/|我覺得|I think it's great.|我覺得很棒。
-I don't know|phr.|/aɪ ˌdəʊnt ˈnəʊ/|我不知道|I don't know yet.|我還不知道。
-what do you think|phr.|/ˌwɒt də ju ˈθɪŋk/|你覺得呢|What do you think of it?|你覺得它怎麼樣？
+I don't know|phr.|/aɪ ˌdəʊnt ˈnəʊ/|我不知道|I don't know yet.|我還不知道。|/aɪ ˌdoʊnt ˈnoʊ/
+what do you think|phr.|/ˌwɒt də ju ˈθɪŋk/|你覺得呢|What do you think of it?|你覺得它怎麼樣？|/ˌwʌt də ju ˈθɪŋk/
 have a look|phr.|/ˌhæv ə ˈlʊk/|看一下|Can I have a look?|我可以看一下嗎？
-how are things|phr.|/ˌhaʊ ə ˈθɪŋz/|最近怎麼樣|Hi! How are things?|嗨！最近怎麼樣？
+how are things|phr.|/ˌhaʊ ə ˈθɪŋz/|最近怎麼樣|Hi! How are things?|嗨！最近怎麼樣？|/ˌhaʊ ər ˈθɪŋz/
 me too|phr.|/ˌmiː ˈtuː/|我也是|I like it. Me too.|我喜歡。我也是。
 `,
   frames: [

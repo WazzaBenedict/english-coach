@@ -21,19 +21,19 @@ export default {
   ],
   gist: { q: '這段對話發生在哪裡？', opts: ['飯店櫃台', '機場入境', '餐廳'], a: 1 },
   words: `
-passport|n.|/ˈpɑːspɔːt/|護照|May I see your passport, please?|請出示你的護照。
+passport|n.|/ˈpɑːspɔːt/|護照|May I see your passport, please?|請出示你的護照。|/ˈpæspɔːrt/
 see|v.|/siː/|看見|See you tomorrow.|明天見。
-purpose|n.|/ˈpɜːpəs/|目的|What is the purpose of your visit?|你此行的目的是什麼？
+purpose|n.|/ˈpɜːpəs/|目的|What is the purpose of your visit?|你此行的目的是什麼？|/ˈpɜːrpəs/
 visit|v.|/ˈvɪzɪt/|拜訪、參觀|I will visit Japan next year.|我明年會去日本。
-airport|n.|/ˈeəpɔːt/|機場|I am at the airport.|我在機場。
+airport|n.|/ˈeəpɔːt/|機場|I am at the airport.|我在機場。|/ˈerpɔːrt/
 business|n.|/ˈbɪznəs/|商務、生意|I'm here on business.|我來出差。
 question|n.|/ˈkwestʃən/|問題|I have a question.|我有一個問題。
-answer|v./n.|/ˈɑːnsə/|回答、答案|I answer slowly.|我慢慢地回答。
-officer|n.|/ˈɒfɪsə/|官員、警官|The officer asks me four questions.|那位官員問了我四個問題。
+answer|v./n.|/ˈɑːnsə/|回答、答案|I answer slowly.|我慢慢地回答。|/ˈænsər/
+officer|n.|/ˈɒfɪsə/|官員、警官|The officer asks me four questions.|那位官員問了我四個問題。|/ˈɔːfɪsər/
 why|adv.|/waɪ/|為什麼|Why are you here?|你為什麼來這裡？
-hotel|n.|/həʊˈtel/|飯店|I'm staying at a hotel.|我住在飯店。
+hotel|n.|/həʊˈtel/|飯店|I'm staying at a hotel.|我住在飯店。|/hoʊˈtel/
 city|n.|/ˈsɪti/|城市|Taipei is a big city.|台北是一個大城市。
-centre|n.|/ˈsentə/|中心|The hotel is in the city centre.|飯店在市中心。
+centre|n.|/ˈsentə/|中心|The hotel is in the city centre.|飯店在市中心。|/ˈsentər/
 enjoy|v.|/ɪnˈdʒɔɪ/|享受、喜歡|I enjoy cooking.|我喜歡做菜。
 smile|v./n.|/smaɪl/|微笑|He smiles at me.|他對我微笑。
 `,

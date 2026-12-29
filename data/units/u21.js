@@ -22,15 +22,15 @@ export default {
   gist: { q: 'A 建議 B 怎麼做？', opts: ['不要打電話', '改用視訊並打開字幕', '換一支手機'], a: 1 },
   words: `
 should|modal|/ʃʊd/|應該|You should have a rest.|你應該休息一下。
-idea|n.|/aɪˈdɪə/|主意、想法|That's a good idea.|好主意。
+idea|n.|/aɪˈdɪə/|主意、想法|That's a good idea.|好主意。|/aɪˈdiːə/
 use|v.|/juːz/|使用|Why don't you use video calls?|你何不用視訊通話？
 captions|n.|/ˈkæpʃənz/|即時字幕|Can you turn on the captions?|你可以打開字幕嗎？
-show|v.|/ʃəʊ/|給…看、示範|Could you show me?|可以示範給我看嗎？
+show|v.|/ʃəʊ/|給…看、示範|Could you show me?|可以示範給我看嗎？|/ʃoʊ/
 kind|adj.|/kaɪnd/|親切的|That's very kind of you.|你人真好。
 bank|n.|/bæŋk/|銀行|I have to go to the bank.|我必須去銀行。
 email|n./v.|/ˈiːmeɪl/|電子郵件|I'll send you an email.|我會寄電子郵件給你。
 have to|phr.|/ˈhæv tə/|必須|I have to go now.|我現在必須走了。
-why don't you|phr.|/ˈwaɪ dəʊnt ju/|你何不…|Why don't you ask him?|你何不問他？
+why don't you|phr.|/ˈwaɪ dəʊnt ju/|你何不…|Why don't you ask him?|你何不問他？|/ˈwaɪ doʊnt ju/
 shall I|phr.|/ˈʃæl aɪ/|要我…嗎|Shall I help you?|要我幫你嗎？
 as well|phr.|/əz ˈwel/|也（放句尾）|I'd like a tea as well.|我也要一杯茶。
 `,
